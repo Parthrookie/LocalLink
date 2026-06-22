@@ -1,0 +1,14 @@
+export interface Provider {
+  _id: string;
+  name: string;
+  category: string;
+  location: string;
+  phone: string;
+  email: string;
+  experience: string;
+  skills?: string[];
+  status: string;
+  description?: string;
+  rating: number;
+reviewCount: number;
+}

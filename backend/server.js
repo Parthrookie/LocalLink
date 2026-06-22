@@ -1,0 +1,44 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import userRoutes from "./routes/userRoutes.js";
+import providerRoutes from "./routes/providerRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
+import connectDB from "./config/db.js";
+import favoriteRoutes from "./routes/favoriteRoutes.js";
+import { protectUser } from "./middleware/userAuthMiddleware.js";
+
+dotenv.config();
+
+connectDB();
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.send("LocalLink API Running");
+});
+
+// Provider Routes
+app.use("/api/providers", providerRoutes);
+
+// Admin Routes
+app.use("/api/admin", adminRoutes);
+
+// Customer Review Routes
+app.use("/api/reviews", reviewRoutes);
+
+// To Save Favorite Provider
+app.use("/api/favorites", favoriteRoutes);
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+// User Authentication Route
+app.use("/api/users", userRoutes);
