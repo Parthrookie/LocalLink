@@ -8,6 +8,7 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 import connectDB from "./config/db.js";
 import favoriteRoutes from "./routes/favoriteRoutes.js";
 import { protectUser } from "./middleware/userAuthMiddleware.js";
+import bookingRoutes from "./routes/bookingRoutes.js";
 
 dotenv.config();
 
@@ -33,6 +34,9 @@ app.use("/api/reviews", reviewRoutes);
 
 // To Save Favorite Provider
 app.use("/api/favorites", favoriteRoutes);
+
+// For Booking Slot
+app.use("/api/bookings", bookingRoutes);
 
 const PORT = process.env.PORT || 5000;
 

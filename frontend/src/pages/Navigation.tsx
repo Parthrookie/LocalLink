@@ -15,38 +15,7 @@ export function Navigation() {
   };
   const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
 
-  {
-    !userInfo ? (
-      <Link
-        to="/login"
-        className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-      >
-        Get Started
-      </Link>
-    ) : (
-      <>
-        <Link
-          to="/profile"
-          className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
-            isActive("/profile")
-              ? "bg-blue-100 text-blue-700"
-              : "text-gray-700 hover:bg-gray-100"
-          }`}
-        >
-          <User className="h-5 w-5" />
-          <span>Profile</span>
-        </Link>
-
-        <button
-          onClick={logout}
-          className="flex items-center space-x-1 px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
-        >
-          <LogOut className="h-5 w-5" />
-          <span>Logout</span>
-        </button>
-      </>
-    );
-  }
+ 
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
@@ -69,25 +38,7 @@ export function Navigation() {
               </Link>
             ) : (
               <>
-                <Link
-                  to="/profile"
-                  className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
-                    isActive("/profile")
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
-                >
-                  <User className="h-5 w-5" />
-                  <span>Profile</span>
-                </Link>
-
-                <button
-                  onClick={logout}
-                  className="flex items-center space-x-1 px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
-                >
-                  <LogOut className="h-5 w-5" />
-                  <span>Logout</span>
-                </button>
+             
               </>
             )}
 
@@ -128,9 +79,23 @@ export function Navigation() {
                 }`}
               >
                  <Heart className="h-5 w-5" />
-                Favorites 
+                <span>Favorites</span> 
               </Link>
             )}
+
+             {userInfo &&(  <Link
+                  to="/profile"
+                  className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
+                    isActive("/profile")
+                      ? "bg-blue-100 text-blue-700"
+                      : "text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  <User className="h-5 w-5" />
+                  <span>Profile</span>
+                </Link>)}
+
+                
             {userInfo?.role === "admin" && (
               <Link
                 to="/admin"
@@ -144,6 +109,14 @@ export function Navigation() {
                 <span>Admin</span>
               </Link>
             )}
+
+            {userInfo && (<button
+                  onClick={logout}
+                  className="flex items-center space-x-1 px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
+                >
+                  <LogOut className="h-5 w-5" />
+                  <span>Logout</span>
+                </button>)}
           </div>
         </div>
       </div>

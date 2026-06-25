@@ -13,7 +13,7 @@ import UserProtectedRoute from "./components/UserProtectedRoute";
 import GuestRoute from "./pages/GuestRoute";
 import ProviderDetails from "./pages/ProviderDetails";
 import MyFavorites from "./pages/MyFavorites";
-
+import EditProvider from "./pages/EditProvider";
 
 
 export default function App() {
@@ -92,6 +92,17 @@ export default function App() {
   path="/favorites"
   element={<MyFavorites />}
 />
+
+{/* Edit Provider */}
+<Route
+  path="/edit-provider"
+  element={
+    <UserProtectedRoute>
+      <EditProvider />
+    </UserProtectedRoute>
+  }
+/>
+
         </Routes>
       </div>
     </Router>

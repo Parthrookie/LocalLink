@@ -9,6 +9,7 @@ import ProviderReviewsSection from "../components/providers/ProviderReviewsSecti
 import type { Review } from "../types/review";
 import AddReviewForm from "../components/providers/AddReviewForm";
 import FavoriteButton from "../components/providers/FavoriteButton";
+import BookingForm from "../components/providers/BookingForm";
 
 export default function ProviderDetails() {
   const { id } = useParams();
@@ -16,6 +17,10 @@ export default function ProviderDetails() {
   const [provider, setProvider] = useState<Provider | null>(null);
   const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [showBookingForm, setShowBookingForm] = useState(false);
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [bookingLoading, setBookingLoading] = useState(false);
+  
   const fetchReviews = async () => {
     try {
       const response = await fetch(
@@ -62,9 +67,21 @@ export default function ProviderDetails() {
       <div className={providerStyles.container}>
         <div className={providerStyles.card}>
           <ProviderHeader provider={provider} />
-            <div className="mt-4 mb-4">
-  <FavoriteButton providerId={provider._id} />
-</div>
+          <div className="mt-4 mb-4">
+            <FavoriteButton providerId={provider._id} />
+          </div>
+          <button
+            onClick={() => setShowBookingForm(true)}
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+          >
+            Book Service
+          </button>
+          {showBookingForm && (
+  <BookingForm
+    providerId={provider._id}
+    onClose={() => setShowBookingForm(false)}
+  />
+)}
           <div className={providerStyles.content}>
             <div className="lg:col-span-2">
               <ProviderInfoSection provider={provider} />
