@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Booking, Provider } from "../types/profile";
+import { profileStyles } from "../styles/profile";
 import ProviderInfoCard from "../components/profile/ProviderInfoCard";
 export default function ProviderRequests() {
   const [provider, setProvider] = useState<Provider | null>(null);
@@ -122,12 +123,20 @@ useEffect(() => {
 
  
 
-  return (
-  <div className="max-w-2xl mx-auto mt-10 bg-white p-6 rounded-lg shadow">
-    <h1 className="text-3xl font-bold mb-6">Provider Requests</h1>
- {provider && <ProviderInfoCard provider={provider} />}
-    <p>Total Bookings: {bookings.length}</p>
-    <h2 className="text-xl font-semibold mb-3">My Bookings</h2>
+ return (
+  <div className={profileStyles.page}>
+    <h1 className={profileStyles.title}>
+      Provider Requests
+    </h1>
+
+    {provider && (
+      <ProviderInfoCard provider={provider} />
+    )}
+
+    
+    <h2 className={profileStyles.sectionTitle}>
+      My Bookings ({bookings.length})
+    </h2>
 
     {bookings.length === 0 ? (
       <p>No bookings yet.</p>
@@ -135,7 +144,7 @@ useEffect(() => {
       bookings.map((booking) => (
         <div
           key={booking._id}
-          className="border p-4 rounded-lg mb-3"
+          className={profileStyles.bookingCard}
         >
           <p>
             <strong>Name:</strong> {booking.customerName}
@@ -149,22 +158,35 @@ useEffect(() => {
             <strong>Phone:</strong> {booking.customerPhone}
           </p>
 
-          <p>
-            <strong>Status:</strong> {booking.status}
-          </p>
+         <p>
+  <strong>Status:</strong>{" "}
+  <span
+    className={`px-2 py-1 rounded text-sm ${
+      booking.status === "approved"
+        ? "bg-green-100 text-green-700"
+        : booking.status === "rejected"
+        ? "bg-red-100 text-red-700"
+        : booking.status === "cancelled"
+        ? "bg-gray-100 text-gray-700"
+        : "bg-yellow-100 text-yellow-700"
+    }`}
+  >
+    {booking.status}
+  </span>
+</p>
 
           {booking.status === "pending" && (
             <div className="flex gap-2 mt-3">
               <button
                 onClick={() => approveBooking(booking._id)}
-                className="bg-green-600 text-white px-3 py-1 rounded"
+                className={profileStyles.approveButton}
               >
                 Approve
               </button>
 
               <button
                 onClick={() => rejectBooking(booking._id)}
-                className="bg-red-600 text-white px-3 py-1 rounded"
+                className={profileStyles.rejectButton}
               >
                 Reject
               </button>

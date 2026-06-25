@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { UserBooking } from "../types/profile";
-
+import { profileStyles } from "../styles/profile";
 export default function BookingHistory() {
   const [userBookings, setUserBookings] = useState<UserBooking[]>([]);
 
@@ -61,9 +61,9 @@ export default function BookingHistory() {
     }
   };
 
-  return (
-  <div className="max-w-2xl mx-auto mt-10 bg-white p-6 rounded-lg shadow">
-    <h1 className="text-3xl font-bold mb-6">
+ return (
+  <div className={profileStyles.page}>
+    <h1 className={profileStyles.title}>
       My Booking History
     </h1>
 
@@ -73,7 +73,7 @@ export default function BookingHistory() {
       userBookings.map((booking) => (
         <div
           key={booking._id}
-          className="border p-4 rounded-lg mb-3"
+          className={profileStyles.bookingCard}
         >
           <p>
             <strong>Provider:</strong> {booking.provider?.name}
@@ -88,13 +88,26 @@ export default function BookingHistory() {
           </p>
 
           <p>
-            <strong>Status:</strong> {booking.status}
-          </p>
+  <strong>Status:</strong>{" "}
+  <span
+    className={`px-2 py-1 rounded text-sm ${
+      booking.status === "approved"
+        ? "bg-green-100 text-green-700"
+        : booking.status === "rejected"
+        ? "bg-red-100 text-red-700"
+        : booking.status === "cancelled"
+        ? "bg-gray-100 text-gray-700"
+        : "bg-yellow-100 text-yellow-700"
+    }`}
+  >
+    {booking.status}
+  </span>
+</p>
 
           {booking.status === "pending" && (
             <button
               onClick={() => cancelBooking(booking._id)}
-              className="mt-2 bg-red-600 text-white px-3 py-1 rounded"
+              className={profileStyles.cancelButton}
             >
               Cancel Booking
             </button>

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { User, Provider } from "../types/profile";
+import { profileStyles } from "../styles/profile";
 import UserInfoCard from "../components/profile/UserInfoCard";
+
 export function Profile() {
   const [user, setUser] = useState<User | null>(null);
 
@@ -56,37 +58,40 @@ export function Profile() {
   }, []);
 
   return (
-    <div className="max-w-2xl mx-auto mt-10 bg-white p-6 rounded-lg shadow">
-      <h1 className="text-3xl font-bold mb-6">My Profile</h1>
+  <div className={profileStyles.page}>
+    <h1 className={profileStyles.title}>My Profile</h1>
 
-      {user ? (
-        <div className="space-y-3">
-          <UserInfoCard user={user} />
-          <div className="mt-6 border-t pt-4">
-            <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
+    {user ? (
+      <div className="space-y-3">
+        <UserInfoCard user={user} />
 
-            <div className="flex flex-col gap-3">
-              <Link
-                to="/booking-history"
-                className="bg-blue-600 text-white px-4 py-2 rounded text-center"
-              >
-                My Booking History
-              </Link>
+        <div className={profileStyles.section}>
+          <h2 className="text-xl font-semibold mb-4">
+            Quick Actions
+          </h2>
 
-              {provider && (
-                <Link
-                  to="/provider-requests"
-                  className="bg-green-600 text-white px-4 py-2 rounded text-center"
-                >
-                  Provider Requests
-                </Link>
-              )}
-            </div>
-          </div>
+          <div className={profileStyles.actionContainer}>
+  <Link
+    to="/booking-history"
+    className={profileStyles.primaryButton}
+  >
+    My Booking History
+  </Link>
+
+  {provider && (
+    <Link
+      to="/provider-requests"
+      className={profileStyles.providerButton}
+    >
+      Provider Requests
+    </Link>
+  )}
+</div>
         </div>
-      ) : (
-        <p>Loading...</p>
-      )}
-    </div>
-  );
+      </div>
+    ) : (
+      <p>Loading...</p>
+    )}
+  </div>
+);
 }
