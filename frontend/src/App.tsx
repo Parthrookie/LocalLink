@@ -14,7 +14,8 @@ import GuestRoute from "./pages/GuestRoute";
 import ProviderDetails from "./pages/ProviderDetails";
 import MyFavorites from "./pages/MyFavorites";
 import EditProvider from "./pages/EditProvider";
-
+import BookingHistory from "./pages/BookingHistory";
+import ProviderRequests from "./pages/ProviderRequests";
 
 export default function App() {
   return (
@@ -81,28 +82,29 @@ export default function App() {
             }
           />
 
-              {/* ProviderDetails */}
-            <Route
-  path="/providers/:id"
-  element={<ProviderDetails />}
-/>
+          {/* ProviderDetails */}
+          <Route path="/providers/:id" element={<ProviderDetails />} />
 
-{/* Favorites Provider */}
-<Route
-  path="/favorites"
-  element={<MyFavorites />}
-/>
+          {/* Favorites Provider */}
+          <Route path="/favorites" element={<MyFavorites />} />
 
-{/* Edit Provider */}
-<Route
-  path="/edit-provider"
-  element={
-    <UserProtectedRoute>
-      <EditProvider />
-    </UserProtectedRoute>
-  }
-/>
+          {/* Edit Provider */}
+          <Route
+            path="/edit-provider"
+            element={
+              <UserProtectedRoute>
+                <EditProvider />
+              </UserProtectedRoute>
+            }
+          />
+          {/* Booking History */}
+          <Route path="/booking-history" element={<BookingHistory />} />
 
+          {/* Provider-Request */}
+          <Route
+  path="/provider-requests"
+  element={<ProviderRequests />}
+/>
         </Routes>
       </div>
     </Router>
