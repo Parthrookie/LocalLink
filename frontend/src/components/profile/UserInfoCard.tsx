@@ -1,38 +1,40 @@
-import { Link } from "react-router-dom";
-import type { User } from "../../types/profile";
+import { User, Mail, Calendar } from "lucide-react";
+import type { User as UserType } from "../../types/profile";
 
 interface UserInfoCardProps {
-  user: User;
+  user: UserType;
 }
 
 export default function UserInfoCard({
   user,
 }: UserInfoCardProps) {
   return (
-    <>
-      <p>
-        <strong>Name:</strong> {user.name}
-      </p>
+    <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
+      <h2 className="text-xl font-semibold mb-4">
+        Account Information
+      </h2>
 
-      <div className="mt-4">
-        <Link
-          to="/edit-provider"
-          className="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-        >
-          Edit Provider
-        </Link>
-      </div>
-
-      <p>
-        <strong>Email:</strong> {user.email}
-      </p>
-
-      {user.createdAt && (
-        <p>
-          <strong>Joined:</strong>{" "}
-          {new Date(user.createdAt).toLocaleDateString()}
+      <div className="space-y-3">
+        <p className="flex items-center gap-3">
+          <User size={18} />
+          <span>{user.name}</span>
         </p>
-      )}
-    </>
+
+        <p className="flex items-center gap-3">
+          <Mail size={18} />
+          <span>{user.email}</span>
+        </p>
+
+        {user.createdAt && (
+          <p className="flex items-center gap-3">
+            <Calendar size={18} />
+            <span>
+              Joined{" "}
+              {new Date(user.createdAt).toLocaleDateString()}
+            </span>
+          </p>
+        )}
+      </div>
+    </div>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { User, Provider } from "../types/profile";
 import { profileStyles } from "../styles/profile";
 import UserInfoCard from "../components/profile/UserInfoCard";
+import { History, ClipboardList } from "lucide-react";
 
 export function Profile() {
   const [user, setUser] = useState<User | null>(null);
@@ -59,35 +60,39 @@ export function Profile() {
 
   return (
   <div className={profileStyles.page}>
-    <h1 className={profileStyles.title}>My Profile</h1>
-
+    <h1 className="text-3xl font-bold text-blue-700">My Profile</h1>
+ <p className="text-gray-500 mt-1">
+    Manage your account and bookings
+  </p>
     {user ? (
       <div className="space-y-3">
         <UserInfoCard user={user} />
 
         <div className={profileStyles.section}>
-          <h2 className="text-xl font-semibold mb-4">
-            Quick Actions
-          </h2>
+  <h2 className="text-xl font-semibold mb-4">
+    Quick Actions
+  </h2>
 
-          <div className={profileStyles.actionContainer}>
-  <Link
-    to="/booking-history"
-    className={profileStyles.primaryButton}
-  >
-    My Booking History
-  </Link>
-
-  {provider && (
+  <div className={profileStyles.actionContainer}>
     <Link
-      to="/provider-requests"
-      className={profileStyles.providerButton}
+      to="/booking-history"
+      className={profileStyles.actionCard}
     >
-      Provider Requests
+      <span>📖 My Booking History</span>
+      <span>→</span>
     </Link>
-  )}
+
+    {provider && (
+      <Link
+        to="/provider-requests"
+        className={profileStyles.actionCard}
+      >
+        <span>📋 Provider Requests</span>
+        <span>→</span>
+      </Link>
+    )}
+  </div>
 </div>
-        </div>
       </div>
     ) : (
       <p>Loading...</p>

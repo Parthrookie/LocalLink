@@ -63,61 +63,64 @@ export default function BookingHistory() {
 
  return (
   <div className={profileStyles.page}>
-    <h1 className={profileStyles.title}>
-      My Booking History
-    </h1>
+   <h1 className="text-3xl font-bold text-blue-700">
+  My Booking History ({userBookings.length})
+</h1>
 
     {userBookings.length === 0 ? (
       <p>No bookings found.</p>
     ) : (
       userBookings.map((booking) => (
-        <div
-          key={booking._id}
-          className={profileStyles.bookingCard}
-        >
-          <p>
-            <strong>Provider:</strong> {booking.provider?.name}
-          </p>
+       <div className={profileStyles.bookingCard}>
+  <div className="flex justify-between items-start mb-3">
+    <div>
+      <h3 className="font-semibold text-lg">
+        {booking.provider?.name || booking.customerName}
+      </h3>
 
-          <p>
-            <strong>Category:</strong> {booking.provider?.category}
-          </p>
+      <p className="text-gray-500 text-sm">
+        {booking.provider?.category}
+      </p>
+    </div>
 
-          <p>
-            <strong>Phone:</strong> {booking.customerPhone}
-          </p>
+    <span
+      className={`px-2 py-1 rounded text-sm ${
+        booking.status === "approved"
+          ? "bg-green-100 text-green-700"
+          : booking.status === "rejected"
+          ? "bg-red-100 text-red-700"
+          : booking.status === "cancelled"
+          ? "bg-gray-100 text-gray-700"
+          : "bg-yellow-100 text-yellow-700"
+      }`}
+    >
+      {booking.status}
+    </span>
+  </div>
 
-          <p>
-  <strong>Status:</strong>{" "}
-  <span
-    className={`px-2 py-1 rounded text-sm ${
-      booking.status === "approved"
-        ? "bg-green-100 text-green-700"
-        : booking.status === "rejected"
-        ? "bg-red-100 text-red-700"
-        : booking.status === "cancelled"
-        ? "bg-gray-100 text-gray-700"
-        : "bg-yellow-100 text-yellow-700"
-    }`}
+  <div className="space-y-2 text-sm">
+    <p>
+      <strong>Email:</strong> {booking.customerEmail}
+    </p>
+
+    <p>
+      <strong>Phone:</strong> {booking.customerPhone}
+    </p>
+
+    <p>
+      <strong>Booked On:</strong>{" "}
+      {new Date(booking.bookingDate).toLocaleString()}
+    </p>
+  </div>
+  {booking.status === "pending" && (
+  <button
+    onClick={() => cancelBooking(booking._id)}
+    className={profileStyles.cancelButton}
   >
-    {booking.status}
-  </span>
-</p>
-
-          {booking.status === "pending" && (
-            <button
-              onClick={() => cancelBooking(booking._id)}
-              className={profileStyles.cancelButton}
-            >
-              Cancel Booking
-            </button>
-          )}
-
-          <p>
-            <strong>Booked On:</strong>{" "}
-            {new Date(booking.bookingDate).toLocaleString()}
-          </p>
-        </div>
+    Cancel Booking
+  </button>
+)}
+</div>
       ))
     )}
   </div>
