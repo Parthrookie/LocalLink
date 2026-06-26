@@ -11,6 +11,7 @@ import { protectUser } from "./middleware/userAuthMiddleware.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 
 dotenv.config();
+console.log("MONGO_URI =", process.env.MONGO_URI);
 
 connectDB();
 

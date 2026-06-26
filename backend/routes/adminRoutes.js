@@ -6,20 +6,15 @@ import {
   rejectProvider,
 } from "../controllers/providerController.js";
 
-import { adminLogin } from "../controllers/adminAuthController.js";
-import protectAdmin from "../middleware/authMiddleware.js";
-
 const router = express.Router();
 
+// Admin Dashboard Routes
 
-// Admin Login
-router.post("/login", adminLogin);
 
-// Protected Admin Routes
-router.get("/providers", protectAdmin, getAllProviders);
+router.get("/providers", getAllProviders);
 
-router.put("/approve/:id", protectAdmin, approveProvider);
+router.put("/approve/:id", approveProvider);
 
-router.put("/reject/:id", protectAdmin, rejectProvider);
+router.put("/reject/:id", rejectProvider);
 
 export default router;
