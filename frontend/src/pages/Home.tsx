@@ -8,7 +8,6 @@ import {
   PaintBucket,
   Droplet,
   Cable,
-  GraduationCap,
 } from "lucide-react";
 
 export function HomePage() {
@@ -50,7 +49,7 @@ export function HomePage() {
               <>
                 <Link
                   to="/services"
-                  className="inline-flex items-center justify-center px-6 py-3 border border-transparent rounded-lg shadow-sm bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-blue-600 text-white border border-transparent shadow-md transform transition-all duration-300 ease-out hover:bg-blue-700 hover:-translate-y-2 hover:scale-105 hover:shadow-2xl hover:shadow-blue-300 hover:border-blue-500"
                 >
                   <Search className="h-5 w-5 mr-2" />
                   Explore Services
@@ -58,7 +57,7 @@ export function HomePage() {
 
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center px-6 py-3 border border-blue-600 rounded-lg shadow-sm bg-white text-blue-600 hover:bg-blue-50 transition-colors"
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-white text-blue-600 border border-blue-600 shadow-md transform transition-all duration-300 ease-out hover:bg-blue-50 hover:-translate-y-2 hover:scale-105 hover:shadow-2xl hover:shadow-blue-300 hover:border-blue-500"
                 >
                   <UserPlus className="h-5 w-5 mr-2" />
                   Register as Provider
@@ -84,7 +83,7 @@ export function HomePage() {
             return (
               <div
                 key={service.name}
-                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow border border-gray-100 text-center"
+                className="bg-white rounded-xl p-6 shadow-md border border-gray-100 text-center transform transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-200 hover:border-blue-400"
               >
                 <Icon className={`h-12 w-12 ${service.color} mx-auto mb-3`} />
                 <h3 className="font-semibold text-gray-900">{service.name}</h3>

@@ -5,8 +5,6 @@ import { ServiceListing } from "./pages/ServiceListing";
 import { ProviderRegistration } from "./pages/ProviderRegistration";
 import { AdminDashboard } from "./pages/AdminDashboard";
 import { Signup } from "./pages/Signup";
-import AdminLogin from "./pages/AdminLogin";
-import ProtectedRoute from "./components/ProtectedRoute";
 import { Login } from "./pages/Login";
 import { Profile } from "./pages/Profile";
 import UserProtectedRoute from "./components/UserProtectedRoute";
@@ -24,7 +22,10 @@ export default function App() {
         <Navigation />
 
         <Routes>
+          {/* Home */}
           <Route path="/" element={<HomePage />} />
+
+          {/* Services */}
           <Route
             path="/services"
             element={
@@ -33,6 +34,8 @@ export default function App() {
               </UserProtectedRoute>
             }
           />
+
+          {/* Provider Registration */}
           <Route
             path="/register"
             element={
@@ -42,19 +45,13 @@ export default function App() {
             }
           />
 
-          {/* Admin Login */}
-          <Route path="/admin" element={<AdminLogin />} />
-
-          {/* Protected Dashboard */}
+          {/* Admin Dashboard (No Login Required) */}
           <Route
-            path="/admin/dashboard"
-            element={
-              <ProtectedRoute>
-                <AdminDashboard />
-              </ProtectedRoute>
-            }
+            path="/admin"
+            element={<AdminDashboard />}
           />
 
+          {/* User Login */}
           <Route
             path="/login"
             element={
@@ -64,6 +61,7 @@ export default function App() {
             }
           />
 
+          {/* User Signup */}
           <Route
             path="/signup"
             element={
@@ -73,6 +71,7 @@ export default function App() {
             }
           />
 
+          {/* User Profile */}
           <Route
             path="/profile"
             element={
@@ -82,11 +81,17 @@ export default function App() {
             }
           />
 
-          {/* ProviderDetails */}
-          <Route path="/providers/:id" element={<ProviderDetails />} />
+          {/* Provider Details */}
+          <Route
+            path="/providers/:id"
+            element={<ProviderDetails />}
+          />
 
-          {/* Favorites Provider */}
-          <Route path="/favorites" element={<MyFavorites />} />
+          {/* Favorites */}
+          <Route
+            path="/favorites"
+            element={<MyFavorites />}
+          />
 
           {/* Edit Provider */}
           <Route
@@ -97,14 +102,20 @@ export default function App() {
               </UserProtectedRoute>
             }
           />
-          {/* Booking History */}
-          <Route path="/booking-history" element={<BookingHistory />} />
+          {/* Admin Login
+          <Route path="/admin" element={<AdminLogin />} /> */}
 
-          {/* Provider-Request */}
+          {/* Booking History */}
           <Route
-  path="/provider-requests"
-  element={<ProviderRequests />}
-/>
+            path="/booking-history"
+            element={<BookingHistory />}
+          />
+
+          {/* Provider Requests */}
+          <Route
+            path="/provider-requests"
+            element={<ProviderRequests />}
+          />
         </Routes>
       </div>
     </Router>
