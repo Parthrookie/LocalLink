@@ -8,11 +8,58 @@ import {
 } from "../controllers/providerController.js";
 
 import { protectUser } from "../middleware/userAuthMiddleware.js";
+import upload from "../config/multer.js";
 
+import transporter from "../config/mailer.js";
 const router = express.Router();
 
+
+
+
+
+router.get("/test-email", async (req, res) => {
+  try {
+    const info = await transporter.sendMail({
+      from: `"LocalLink" <${process.env.EMAIL_USER}>`,
+      to: process.env.EMAIL_USER,
+      subject: "LocalLink Email Test",
+      text: "Congratulations! Nodemailer is working successfully.",
+    });
+
+    console.log("Message sent:", info.messageId);
+
+    res.json({
+      success: true,
+      message: "Email sent successfully!",
+      messageId: info.messageId,
+    });
+  } catch (error) {
+    console.error("Mail Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 // Only logged-in users can register as providers
-router.post("/", protectUser, registerProvider);
+// router.post("/", protectUser, registerProvider);
+router.post(
+  "/",
+  protectUser,
+  upload.fields([
+    {
+      name: "profilePhoto",
+      maxCount: 1,
+    },
+    {
+      name: "shopPhoto",
+      maxCount: 1,
+    },
+  ]),
+  registerProvider
+);
 
 // Anyone can view approved providers
 router.get("/", getProviders);

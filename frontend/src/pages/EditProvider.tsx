@@ -29,6 +29,7 @@ export default function EditProvider() {
         );
 
         const data = await response.json();
+       
         setProviderId(data._id);
 
         setFormData({

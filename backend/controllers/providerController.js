@@ -1,15 +1,46 @@
 import Provider from "../models/Provider.js";
 
+// export const registerProvider = async (req, res) => {
+//   try {
+//     const provider = await Provider.create({
+//       ...req.body,
+//       createdBy: req.user._id,
+//     });
+
+//     res.status(201).json(provider);
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// };
 export const registerProvider = async (req, res) => {
   try {
+     console.log("BODY:", req.body);
+    console.log("FILES:", req.files);
+    const profilePhoto =
+      req.files?.profilePhoto?.[0]?.path || "";
+
+    const shopPhoto =
+      req.files?.shopPhoto?.[0]?.path || "";
+
+    let skills = [];
+
+    if (req.body.skills) {
+      skills = JSON.parse(req.body.skills);
+    }
+
     const provider = await Provider.create({
       ...req.body,
+      skills,
+      profilePhoto,
+      shopPhoto,
       createdBy: req.user._id,
     });
 
     res.status(201).json(provider);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 

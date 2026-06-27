@@ -82,7 +82,7 @@ export function Profile() {
       <span>→</span>
     </Link>
 
-    {provider && (
+        {provider && (
       <Link
         to="/provider-requests"
         className={profileStyles.actionCard}
@@ -90,7 +90,19 @@ export function Profile() {
         <span>📋 Provider Requests</span>
         <span>→</span>
       </Link>
+
+      
+
+      
     )}
+
+     <Link
+          to="/edit-provider"
+          className={profileStyles.actionCard}
+        >
+          <span>✏️ Edit Provider Details</span>
+          <span>→</span>
+        </Link>
   </div>
 </div>
       </div>

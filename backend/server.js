@@ -9,8 +9,11 @@ import connectDB from "./config/db.js";
 import favoriteRoutes from "./routes/favoriteRoutes.js";
 import { protectUser } from "./middleware/userAuthMiddleware.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
+import otpRoutes from "./routes/otpRoutes.js";
 
 dotenv.config();
+console.log("EMAIL_USER:", process.env.EMAIL_USER);
+console.log("EMAIL_PASS:", process.env.EMAIL_PASS ? "Loaded" : "Not Loaded");
 
 connectDB();
 
@@ -38,11 +41,20 @@ app.use("/api/favorites", favoriteRoutes);
 // For Booking Slot
 app.use("/api/bookings", bookingRoutes);
 
+// OTP Routes
+app.use("/api/otp", otpRoutes);
+
+// User Authentication Route
+app.use("/api/users", userRoutes);
+
+// Provider upload photo
+app.use("/uploads", express.static("uploads"));
+
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
 
-// User Authentication Route
-app.use("/api/users", userRoutes);
+

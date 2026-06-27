@@ -27,6 +27,16 @@ const providerSchema = new mongoose.Schema(
       required: true,
     },
 
+    profilePhoto: {
+  type: String,
+  default: "",
+},
+
+shopPhoto: {
+  type: String,
+  default: "",
+},
+
     experience: {
       type: String,
       required: true,
