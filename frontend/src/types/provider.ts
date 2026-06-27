@@ -11,4 +11,6 @@ export interface Provider {
   description?: string;
   rating: number;
 reviewCount: number;
+   profilePhoto?: string;
+  shopPhoto?: string;
 }

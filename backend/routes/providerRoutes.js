@@ -26,7 +26,6 @@ router.get("/test-email", async (req, res) => {
       text: "Congratulations! Nodemailer is working successfully.",
     });
 
-    console.log("Message sent:", info.messageId);
 
     res.json({
       success: true,
@@ -44,7 +43,7 @@ router.get("/test-email", async (req, res) => {
 });
 
 // Only logged-in users can register as providers
-// router.post("/", protectUser, registerProvider);
+
 router.post(
   "/",
   protectUser,
@@ -75,6 +74,16 @@ router.get("/:id", getProviderById);
 router.put(
   "/:id",
   protectUser,
+  upload.fields([
+    {
+      name: "profilePhoto",
+      maxCount: 1,
+    },
+    {
+      name: "shopPhoto",
+      maxCount: 1,
+    },
+  ]),
   updateProvider
 );
 

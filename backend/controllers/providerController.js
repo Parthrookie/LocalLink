@@ -1,26 +1,14 @@
 import Provider from "../models/Provider.js";
 
-// export const registerProvider = async (req, res) => {
-//   try {
-//     const provider = await Provider.create({
-//       ...req.body,
-//       createdBy: req.user._id,
-//     });
 
-//     res.status(201).json(provider);
-//   } catch (error) {
-//     res.status(500).json({ message: error.message });
-//   }
-// };
 export const registerProvider = async (req, res) => {
   try {
-     console.log("BODY:", req.body);
-    console.log("FILES:", req.files);
+     
     const profilePhoto =
-      req.files?.profilePhoto?.[0]?.path || "";
+      req.files?.profilePhoto?.[0]?.filename || "";
 
     const shopPhoto =
-      req.files?.shopPhoto?.[0]?.path || "";
+      req.files?.shopPhoto?.[0]?.filename || "";
 
     let skills = [];
 
@@ -197,6 +185,16 @@ export const updateProvider = async (req, res) => {
 
     provider.skills =
       req.body.skills ?? provider.skills;
+
+      // Update profile photo if a new one is uploaded
+if (req.files?.profilePhoto?.[0]) {
+  provider.profilePhoto = req.files.profilePhoto[0].filename;
+}
+
+// Update shop photo if a new one is uploaded
+if (req.files?.shopPhoto?.[0]) {
+  provider.shopPhoto = req.files.shopPhoto[0].filename;
+}
 
     const updatedProvider =
       await provider.save();

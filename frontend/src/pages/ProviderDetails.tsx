@@ -39,7 +39,9 @@ export default function ProviderDetails() {
     fetch(`http://localhost:5000/api/providers/${id}`)
       .then((res) => res.json())
       .then((data) => {
+        console.log(data);
         setProvider(data);
+        console.log(data);
         setLoading(false);
       })
       .catch((err) => {
