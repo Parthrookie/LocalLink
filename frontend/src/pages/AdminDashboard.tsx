@@ -16,6 +16,10 @@ interface Provider {
   email: string;
   experience: string;
   status: "pending" | "approved" | "rejected";
+  profilePhoto?: string;
+  shopPhoto?: string;
+    skills?: string;
+  description?: string;
 }
 
 export function AdminDashboard() {
@@ -23,6 +27,9 @@ export function AdminDashboard() {
   const [filter, setFilter] = useState<
     "all" | "pending" | "approved" | "rejected"
   >("all");
+  const [selectedProvider, setSelectedProvider] =
+  useState<Provider | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     fetchProviders();
@@ -39,6 +46,7 @@ export function AdminDashboard() {
       );
 
       const data = await response.json();
+    
 
       if (Array.isArray(data)) {
         setProviders(data);
@@ -86,12 +94,21 @@ export function AdminDashboard() {
     ? providers
     : [];
 
-  const filteredProviders =
-    filter === "all"
-      ? safeProviders
-      : safeProviders.filter(
-          (provider) => provider.status === filter
-        );
+const filteredProviders = safeProviders.filter((provider) => {
+  const matchesStatus =
+    filter === "all" || provider.status === filter;
+
+  const search = searchTerm.toLowerCase();
+
+  const matchesSearch =
+    provider.name.toLowerCase().includes(search) ||
+    provider.email.toLowerCase().includes(search) ||
+    provider.phone.toLowerCase().includes(search) ||
+    provider.category.toLowerCase().includes(search) ||
+    provider.location.toLowerCase().includes(search);
+
+  return matchesStatus && matchesSearch;
+});
 
   const stats = {
     total: safeProviders.length,
@@ -105,6 +122,11 @@ export function AdminDashboard() {
       (p) => p.status === "rejected"
     ).length,
   };
+const DEFAULT_PROFILE =
+  "https://placehold.co/120x120?text=Profile";
+
+const DEFAULT_SHOP =
+  "https://placehold.co/120x120?text=Shop";
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -196,6 +218,17 @@ export function AdminDashboard() {
             Filter Applications
           </h2>
 
+          {/* Search */}
+<div className="bg-white rounded-lg shadow-sm border p-4 mb-6">
+  <input
+    type="text"
+    placeholder="Search by name, email, phone, category or location..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+    className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+</div>
+
           <div className="flex flex-wrap gap-2">
             {(
               ["all", "pending", "approved", "rejected"] as const
@@ -215,6 +248,13 @@ export function AdminDashboard() {
           </div>
         </div>
 
+        <div className="flex justify-between items-center mb-4">
+  <p className="text-gray-600">
+    Showing <span className="font-semibold">{filteredProviders.length}</span> of{" "}
+    <span className="font-semibold">{safeProviders.length}</span> providers
+  </p>
+</div>
+
         {/* Providers */}
         <div className="space-y-4">
           {filteredProviders.map((provider) => (
@@ -222,9 +262,49 @@ export function AdminDashboard() {
               key={provider._id}
               className="bg-white rounded-lg shadow-md border p-6"
             >
-              <div className="flex flex-col md:flex-row md:justify-between gap-4">
+              <div className="flex flex-col md:flex-row md:justify-between gap-6">
+<div className="flex gap-4 justify-center md:justify-start">
+  {/* Profile Photo */}
+  <div className="text-center">
+    <img
+      src={
+        provider.profilePhoto
+          ? `http://localhost:5000/uploads/providers/${provider.profilePhoto}`
+          : DEFAULT_PROFILE
+      }
+      alt="Profile"
+      className="w-24 h-24 rounded-full object-cover border"
+        onError={(e) => {
+    e.currentTarget.src = DEFAULT_PROFILE;
+  }}
+    />
+    <p className="text-xs text-gray-500 mt-1">
+      Profile
+    </p>
+  </div>
 
+  {/* Shop Photo */}
+  <div className="text-center">
+    <img
+      src={
+        provider.shopPhoto
+          ? `http://localhost:5000/uploads/providers/${provider.shopPhoto}`
+          : DEFAULT_SHOP
+      }
+      alt="Shop"
+      className="w-24 h-24 rounded-lg object-cover border"
+       onError={(e) => {
+    e.currentTarget.src = DEFAULT_SHOP;
+  }}
+    />
+    <p className="text-xs text-gray-500 mt-1">
+      Shop
+    </p>
+  </div>
+</div>
                 <div className="flex-1">
+
+
                   <div className="flex items-center gap-3 mb-3">
                     <h3 className="text-xl font-bold">
                       {provider.name}
@@ -261,6 +341,7 @@ export function AdminDashboard() {
                         {provider.experience}
                       </span>
                     </div>
+                    
 
                     <div>
                       <span className="text-gray-500">
@@ -290,7 +371,13 @@ export function AdminDashboard() {
                     </div>
                   </div>
                 </div>
-
+<div className="flex flex-col gap-2">
+ <button
+    onClick={() => setSelectedProvider(provider)}
+    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+  >
+    View Details
+  </button>
                 {provider.status === "pending" && (
                   <div className="flex flex-col gap-2">
                     <button
@@ -314,6 +401,7 @@ export function AdminDashboard() {
                     </button>
                   </div>
                 )}
+                </div>
               </div>
             </div>
           ))}
@@ -326,7 +414,145 @@ export function AdminDashboard() {
             </p>
           </div>
         )}
+        
       </div>
+      {selectedProvider && (
+  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
+
+      {/* Close Button */}
+      <button
+        onClick={() => setSelectedProvider(null)}
+        className="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl"
+      >
+        ✕
+      </button>
+
+      <h2 className="text-2xl font-bold mb-6">
+        Provider Details
+      </h2>
+
+      {/* Images */}
+      <div className="flex gap-6 justify-center mb-6">
+        <div className="text-center">
+          <img
+            src={
+              selectedProvider.profilePhoto
+                ? `http://localhost:5000/uploads/providers/${selectedProvider.profilePhoto}`
+                : DEFAULT_PROFILE
+            }
+            alt="Profile"
+            className="w-32 h-32 rounded-full object-cover border"
+            onError={(e) => {
+              e.currentTarget.src = DEFAULT_PROFILE;
+            }}
+          />
+          <p className="mt-2 text-sm text-gray-500">
+            Profile Photo
+          </p>
+        </div>
+
+        <div className="text-center">
+          <img
+            src={
+              selectedProvider.shopPhoto
+                ? `http://localhost:5000/uploads/providers/${selectedProvider.shopPhoto}`
+                : DEFAULT_SHOP
+            }
+            alt="Shop"
+            className="w-32 h-32 rounded-lg object-cover border"
+            onError={(e) => {
+              e.currentTarget.src = DEFAULT_SHOP;
+            }}
+          />
+          <p className="mt-2 text-sm text-gray-500">
+            Shop Photo
+          </p>
+        </div>
+      </div>
+
+      {/* Details */}
+      <div className="grid md:grid-cols-2 gap-4">
+
+        <div>
+          <span className="font-semibold">Name:</span>
+          <p>{selectedProvider.name}</p>
+        </div>
+
+        <div>
+          <span className="font-semibold">Category:</span>
+          <p>{selectedProvider.category}</p>
+        </div>
+
+        <div>
+          <span className="font-semibold">Email:</span>
+          <p>{selectedProvider.email}</p>
+        </div>
+
+        <div>
+          <span className="font-semibold">Phone:</span>
+          <p>{selectedProvider.phone}</p>
+        </div>
+
+        <div>
+          <span className="font-semibold">Location:</span>
+          <p>{selectedProvider.location}</p>
+        </div>
+
+        <div>
+          <span className="font-semibold">Experience:</span>
+          <p>{selectedProvider.experience}</p>
+          </div>
+<div className="md:col-span-2">
+  <span className="font-semibold">Skills:</span>
+  <p className="mt-1 text-gray-700">
+    {selectedProvider.skills || "Not provided"}
+  </p>
+</div>
+
+<div className="md:col-span-2">
+  <span className="font-semibold">Description:</span>
+  <p className="mt-1 text-gray-700">
+    {selectedProvider.description || "Not provided"}
+  </p>
+</div>
+        <div className="md:col-span-2">
+          <span className="font-semibold">Status:</span>
+          <p className="capitalize">
+            {selectedProvider.status}
+          </p>
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      {selectedProvider.status === "pending" && (
+        <div className="flex gap-3 mt-8 justify-end">
+
+          <button
+            onClick={async () => {
+              await handleApprove(selectedProvider._id);
+              setSelectedProvider(null);
+            }}
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+          >
+            Approve
+          </button>
+
+          <button
+            onClick={async () => {
+              await handleReject(selectedProvider._id);
+              setSelectedProvider(null);
+            }}
+            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+          >
+            Reject
+          </button>
+
+        </div>
+      )}
+    </div>
+  </div>
+)}
     </div>
   );
 }
