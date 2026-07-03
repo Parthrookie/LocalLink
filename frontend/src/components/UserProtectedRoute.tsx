@@ -4,16 +4,8 @@ interface Props {
   children: React.ReactNode;
 }
 
-export default function UserProtectedRoute({
-  children,
-}: Props) {
-  const userInfo = JSON.parse(
-    localStorage.getItem("userInfo") || "null"
-  );
+export default function UserProtectedRoute({ children }: Props) {
+  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
 
-  return userInfo ? (
-    <>{children}</>
-  ) : (
-    <Navigate to="/login" replace />
-  );
+  return userInfo ? <>{children}</> : <Navigate to="/login" replace />;
 }

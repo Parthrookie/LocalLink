@@ -77,22 +77,18 @@ export default function FavoriteButton({ providerId }: Props) {
     }
   };
 
+  return (
+    <button
+      onClick={handleFavorite}
+      className={
+        isFavorite
+          ? providerStyles.favoriteButtonActive
+          : providerStyles.favoriteButton
+      }
+    >
+      <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
 
-return (
-  <button
-    onClick={handleFavorite}
-    className={
-      isFavorite
-        ? providerStyles.favoriteButtonActive
-        : providerStyles.favoriteButton
-    }
-  >
-    <Heart
-      size={18}
-      fill={isFavorite ? "currentColor" : "none"}
-    />
-
-    {isFavorite ? "Saved" : "Save Provider"}
-  </button>
-);
+      {isFavorite ? "Saved" : "Save Provider"}
+    </button>
+  );
 }

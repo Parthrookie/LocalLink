@@ -5,26 +5,20 @@ interface Props {
   onReviewAdded: () => void;
 }
 
-export default function AddReviewForm({ providerId ,onReviewAdded,}: Props) {
+export default function AddReviewForm({ providerId, onReviewAdded }: Props) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
 
-  const handleSubmit = async (
-  e: React.FormEvent
-) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  try {
-    const token =
-      localStorage.getItem("userToken");
+    try {
+      const token = localStorage.getItem("userToken");
 
-    const response = await fetch(
-      "http://localhost:5000/api/reviews",
-      {
+      const response = await fetch("http://localhost:5000/api/reviews", {
         method: "POST",
         headers: {
-          "Content-Type":
-            "application/json",
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
@@ -32,38 +26,31 @@ export default function AddReviewForm({ providerId ,onReviewAdded,}: Props) {
           rating,
           comment,
         }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message);
       }
-    );
 
-    const data =
-      await response.json();
+      alert("Review submitted!");
+      onReviewAdded();
 
-    if (!response.ok) {
-      throw new Error(
-        data.message
-      );
+      setRating(5);
+      setComment("");
+    } catch (error) {
+      console.error(error);
+      alert("Failed to submit review");
     }
-
-    alert("Review submitted!");
-    onReviewAdded();
-
-    setRating(5);
-    setComment("");
-  } catch (error) {
-    console.error(error);
-    alert("Failed to submit review");
-  }
-  
-};
-
- 
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <h2 className="text-xl font-semibold">Leave a Review</h2>
       <label htmlFor="rating">Rating</label>
       <select
-      id="rating"
+        id="rating"
         value={rating}
         onChange={(e) => setRating(Number(e.target.value))}
         className="w-full border p-2 rounded"
@@ -76,7 +63,7 @@ export default function AddReviewForm({ providerId ,onReviewAdded,}: Props) {
       </select>
       <label htmlFor="comment">Review</label>
       <textarea
-      id="comment"
+        id="comment"
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder="Write your review..."

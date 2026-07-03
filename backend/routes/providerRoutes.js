@@ -2,9 +2,9 @@ import express from "express";
 import {
   registerProvider,
   getProviders,
-   getProviderById,
-   getMyProvider,
-   updateProvider
+  getProviderById,
+  getMyProvider,
+  updateProvider,
 } from "../controllers/providerController.js";
 
 import { protectUser } from "../middleware/userAuthMiddleware.js";
@@ -12,10 +12,6 @@ import upload from "../config/multer.js";
 
 import transporter from "../config/mailer.js";
 const router = express.Router();
-
-
-
-
 
 router.get("/test-email", async (req, res) => {
   try {
@@ -26,15 +22,12 @@ router.get("/test-email", async (req, res) => {
       text: "Congratulations! Nodemailer is working successfully.",
     });
 
-
     res.json({
       success: true,
       message: "Email sent successfully!",
       messageId: info.messageId,
     });
   } catch (error) {
-    console.error("Mail Error:", error);
-
     res.status(500).json({
       success: false,
       message: error.message,
@@ -53,16 +46,15 @@ router.post(
       maxCount: 1,
     },
     {
-      name: "shopPhoto",
-      maxCount: 1,
+      name: "shopPhotos",
+      maxCount: 5,
     },
   ]),
-  registerProvider
+  registerProvider,
 );
 
 // Anyone can view approved providers
 router.get("/", getProviders);
-
 
 router.get("/my-provider", protectUser, getMyProvider);
 //Return provider by ID
@@ -80,11 +72,11 @@ router.put(
       maxCount: 1,
     },
     {
-      name: "shopPhoto",
-      maxCount: 1,
+      name: "shopPhotos",
+      maxCount: 5,
     },
   ]),
-  updateProvider
+  updateProvider,
 );
 
 export default router;

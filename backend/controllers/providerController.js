@@ -1,14 +1,31 @@
 import Provider from "../models/Provider.js";
-
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 
 export const registerProvider = async (req, res) => {
   try {
-     
-    const profilePhoto =
-      req.files?.profilePhoto?.[0]?.filename || "";
+    let profilePhoto = "";
 
-    const shopPhoto =
-      req.files?.shopPhoto?.[0]?.filename || "";
+    if (req.files?.profilePhoto?.[0]) {
+      const uploadedProfile = await uploadToCloudinary(
+        req.files.profilePhoto[0].buffer,
+        "locallink/providers/profile",
+      );
+
+      profilePhoto = uploadedProfile.secure_url;
+    }
+
+    let shopPhotos = [];
+
+    if (req.files?.shopPhotos) {
+      const uploadedPhotos = await Promise.all(
+        req.files.shopPhotos.map((file) =>
+          uploadToCloudinary(file.buffer, "locallink/providers/shop"),
+        ),
+      );
+      console.timeEnd("All Shop Uploads");
+
+      const shopPhotos = uploadedPhotos.map((photo) => photo.secure_url);
+    }
 
     let skills = [];
 
@@ -20,7 +37,7 @@ export const registerProvider = async (req, res) => {
       ...req.body,
       skills,
       profilePhoto,
-      shopPhoto,
+      shopPhotos,
       createdBy: req.user._id,
     });
 
@@ -83,7 +100,7 @@ export const approveProvider = async (req, res) => {
     const provider = await Provider.findByIdAndUpdate(
       req.params.id,
       { status: "approved" },
-      { new: true }
+      { new: true },
     );
 
     res.json(provider);
@@ -97,7 +114,7 @@ export const rejectProvider = async (req, res) => {
     const provider = await Provider.findByIdAndUpdate(
       req.params.id,
       { status: "rejected" },
-      { new: true }
+      { new: true },
     );
 
     res.json(provider);
@@ -126,10 +143,10 @@ export const getProviderById = async (req, res) => {
 
 export const getMyProvider = async (req, res) => {
   try {
-      const provider = await Provider.findOne({
+    const provider = await Provider.findOne({
       createdBy: req.user._id,
     });
-   
+
     if (!provider) {
       return res.status(404).json({
         message: "Provider not found",
@@ -154,50 +171,51 @@ export const updateProvider = async (req, res) => {
       });
     }
 
-    if (
-  provider.createdBy.toString() !==
-  req.user._id.toString()
-) {
-  return res.status(403).json({
-    message: "Not authorized to edit this provider",
-  });
-}
-    provider.name =
-      req.body.name || provider.name;
+    if (provider.createdBy.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        message: "Not authorized to edit this provider",
+      });
+    }
+    provider.name = req.body.name || provider.name;
 
-    provider.category =
-      req.body.category || provider.category;
+    provider.category = req.body.category || provider.category;
 
-    provider.location =
-      req.body.location || provider.location;
+    provider.location = req.body.location || provider.location;
 
-    provider.phone =
-      req.body.phone || provider.phone;
+    provider.phone = req.body.phone || provider.phone;
 
-    provider.email =
-      req.body.email || provider.email;
+    provider.email = req.body.email || provider.email;
 
-    provider.experience =
-      req.body.experience || provider.experience;
+    provider.experience = req.body.experience || provider.experience;
 
-    provider.description =
-      req.body.description ?? provider.description;
+    provider.description = req.body.description ?? provider.description;
 
-    provider.skills =
-      req.body.skills ?? provider.skills;
+    provider.skills = req.body.skills ?? provider.skills;
 
-      // Update profile photo if a new one is uploaded
-if (req.files?.profilePhoto?.[0]) {
-  provider.profilePhoto = req.files.profilePhoto[0].filename;
-}
+    // Update profile photo
+    if (req.files?.profilePhoto?.[0]) {
+      const uploadedProfile = await uploadToCloudinary(
+        req.files.profilePhoto[0].buffer,
+        "locallink/providers/profile",
+      );
 
-// Update shop photo if a new one is uploaded
-if (req.files?.shopPhoto?.[0]) {
-  provider.shopPhoto = req.files.shopPhoto[0].filename;
-}
+      provider.profilePhoto = uploadedProfile.secure_url;
+    }
 
-    const updatedProvider =
-      await provider.save();
+    // Update shop gallery
+    if (req.files?.shopPhotos?.length) {
+      const uploadedPhotos = await Promise.all(
+        req.files.shopPhotos.map((file) =>
+          uploadToCloudinary(file.buffer, "locallink/providers/shop"),
+        ),
+      );
+
+      const shopPhotos = uploadedPhotos.map((photo) => photo.secure_url);
+
+      provider.shopPhotos = shopPhotos;
+    }
+
+    const updatedProvider = await provider.save();
 
     res.status(200).json(updatedProvider);
   } catch (error) {

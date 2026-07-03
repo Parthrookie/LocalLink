@@ -14,13 +14,13 @@ export function ProviderRegistration() {
   });
 
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
-const [shopPhoto, setShopPhoto] = useState<File | null>(null);
+  const [shopPhotos, setShopPhotos] = useState<File[]>([]);
   const [submitted, setSubmitted] = useState(false);
-
+const [shopPreviews, setShopPreviews] = useState<string[]>([]);
   const [otp, setOtp] = useState("");
-const [otpSent, setOtpSent] = useState(false);
-const [emailVerified, setEmailVerified] = useState(false);
-const [loadingOtp, setLoadingOtp] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [loadingOtp, setLoadingOtp] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -33,70 +33,68 @@ const [loadingOtp, setLoadingOtp] = useState(false);
     });
   };
 
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!emailVerified) {
-  alert("Please verify your email first.");
-  return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailVerified) {
+      alert("Please verify your email first.");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("userToken");
+
+      const providerData = new FormData();
+
+      providerData.append("name", formData.name);
+      providerData.append("category", formData.serviceCategory);
+      providerData.append("location", formData.location);
+      providerData.append("phone", formData.phone);
+      providerData.append("email", formData.email);
+      providerData.append("experience", formData.experience);
+
+      providerData.append(
+        "skills",
+        JSON.stringify(
+          formData.skills
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter((skill) => skill.length > 0)
+            .map(
+              (skill) =>
+                skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase(),
+            ),
+        ),
+      );
+
+      providerData.append("description", formData.description);
+
+      if (profilePhoto) {
+        providerData.append("profilePhoto", profilePhoto);
+      }
+
+     if (shopPhotos.length > 0) {
+  shopPhotos.forEach((photo) => {
+    providerData.append("shopPhotos", photo);
+  });
 }
 
-  try {
-    const token = localStorage.getItem("userToken");
-
-    const providerData = new FormData();
-
-    providerData.append("name", formData.name);
-    providerData.append("category", formData.serviceCategory);
-    providerData.append("location", formData.location);
-    providerData.append("phone", formData.phone);
-    providerData.append("email", formData.email);
-    providerData.append("experience", formData.experience);
-
-    providerData.append(
-      "skills",
-      JSON.stringify(
-        formData.skills
-          .split(",")
-          .map((skill) => skill.trim())
-          .filter((skill) => skill.length > 0)
-          .map(
-            (skill) =>
-              skill.charAt(0).toUpperCase() +
-              skill.slice(1).toLowerCase()
-          )
-      )
-    );
-
-    providerData.append("description", formData.description);
-
-    if (profilePhoto) {
-      providerData.append("profilePhoto", profilePhoto);
-    }
-
-    if (shopPhoto) {
-      providerData.append("shopPhoto", shopPhoto);
-    }
-
-    const response = await fetch(
-      "http://localhost:5000/api/providers",
-      {
+      const response = await fetch("http://localhost:5000/api/providers", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
         },
         body: providerData,
-      }
-    );
+      });
 
-    const data = await response.json();
+      const data = await response.json();
 
-    console.log("Saved:", data);
+      console.log("Saved:", data);
 
-    setSubmitted(true);
-  } catch (error) {
-    console.error("Error:", error);
-  }
-};
+      setSubmitted(true);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
   const handleReset = () => {
     setFormData({
       name: "",
@@ -112,17 +110,15 @@ const handleSubmit = async (e: React.FormEvent) => {
   };
 
   const sendOtp = async () => {
-  if (!formData.email) {
-    alert("Please enter your email first.");
-    return;
-  }
+    if (!formData.email) {
+      alert("Please enter your email first.");
+      return;
+    }
 
-  try {
-    setLoadingOtp(true);
+    try {
+      setLoadingOtp(true);
 
-    const response = await fetch(
-      "http://localhost:5000/api/otp/send",
-      {
+      const response = await fetch("http://localhost:5000/api/otp/send", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -130,30 +126,27 @@ const handleSubmit = async (e: React.FormEvent) => {
         body: JSON.stringify({
           email: formData.email,
         }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setOtpSent(true);
+        alert("OTP sent to your email.");
+      } else {
+        alert(data.message);
       }
-    );
-
-    const data = await response.json();
-
-    if (data.success) {
-      setOtpSent(true);
-      alert("OTP sent to your email.");
-    } else {
-      alert(data.message);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to send OTP.");
+    } finally {
+      setLoadingOtp(false);
     }
-  } catch (error) {
-    console.error(error);
-    alert("Failed to send OTP.");
-  } finally {
-    setLoadingOtp(false);
-  }
-};
+  };
 
-const verifyOtp = async () => {
-  try {
-    const response = await fetch(
-      "http://localhost:5000/api/otp/verify",
-      {
+  const verifyOtp = async () => {
+    try {
+      const response = await fetch("http://localhost:5000/api/otp/verify", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -162,23 +155,21 @@ const verifyOtp = async () => {
           email: formData.email,
           otp,
         }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setEmailVerified(true);
+        alert("Email verified successfully.");
+      } else {
+        alert(data.message);
       }
-    );
-
-    const data = await response.json();
-
-    if (data.success) {
-      setEmailVerified(true);
-      alert("Email verified successfully.");
-    } else {
-      alert(data.message);
+    } catch (error) {
+      console.error(error);
+      alert("OTP verification failed.");
     }
-  } catch (error) {
-    console.error(error);
-    alert("OTP verification failed.");
-  }
-};
-
+  };
 
   if (submitted) {
     return (
@@ -302,101 +293,129 @@ const verifyOtp = async () => {
               />
             </div>
 
-           <div>
-  <label
-    htmlFor="email"
-    className="block text-sm font-semibold text-gray-700 mb-2"
-  >
-    Email Address *
-  </label>
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-sm font-semibold text-gray-700 mb-2"
+              >
+                Email Address *
+              </label>
 
-  <div className="flex gap-2">
-    <input
-      type="email"
-      id="email"
-      name="email"
-      required
-      value={formData.email}
-      onChange={handleChange}
-      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-      placeholder="your.email@example.com"
-      disabled={emailVerified}
-    />
+              <div className="flex gap-2">
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  placeholder="your.email@example.com"
+                  disabled={emailVerified}
+                />
 
-    <button
-      type="button"
-      onClick={sendOtp}
-      disabled={loadingOtp || emailVerified}
-      className="bg-blue-600 text-white px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
-    >
-      {loadingOtp ? "Sending..." : emailVerified ? "Verified" : "Send OTP"}
-    </button>
-  </div>
-</div>
-{otpSent && !emailVerified && (
-  <div>
-    <label
-      htmlFor="otp"
-      className="block text-sm font-semibold text-gray-700 mb-2"
-    >
-      Enter OTP
-    </label>
+                <button
+                  type="button"
+                  onClick={sendOtp}
+                  disabled={loadingOtp || emailVerified}
+                  className="bg-blue-600 text-white px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
+                >
+                  {loadingOtp
+                    ? "Sending..."
+                    : emailVerified
+                      ? "Verified"
+                      : "Send OTP"}
+                </button>
+              </div>
+            </div>
+            {otpSent && !emailVerified && (
+              <div>
+                <label
+                  htmlFor="otp"
+                  className="block text-sm font-semibold text-gray-700 mb-2"
+                >
+                  Enter OTP
+                </label>
 
-    <div className="flex gap-2">
-      <input
-        type="text"
-        id="otp"
-        value={otp}
-        onChange={(e) => setOtp(e.target.value)}
-        placeholder="Enter 6-digit OTP"
-        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg"
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    id="otp"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="Enter 6-digit OTP"
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={verifyOtp}
+                    className="bg-green-600 text-white px-4 rounded-lg hover:bg-green-700"
+                  >
+                    Verify
+                  </button>
+                </div>
+              </div>
+            )}
+            <label
+              htmlFor="profilePhoto"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
+              Profile Photo
+            </label>
+
+            <input
+              type="file"
+              id="profilePhoto"
+              name="profilePhoto"
+              accept="image/*"
+              onChange={(e) => setProfilePhoto(e.target.files?.[0] || null)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+            />
+
+            <label
+              htmlFor="shopPhotos"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
+              Shop Photo
+            </label>
+
+            <input
+            id="shopPhotos"
+              type="file"
+  name="shopPhotos"
+  accept="image/*"
+  multiple
+ onChange={(e) => {
+  const files = Array.from(e.target.files || []);
+
+  if (files.length > 5) {
+    alert("Maximum 5 shop images allowed.");
+    return;
+  }
+
+  setShopPhotos(files);
+
+  const previews = files.map((file) =>
+    URL.createObjectURL(file)
+  );
+
+  setShopPreviews(previews);
+}}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+            />
+            {shopPreviews.length > 0 && (
+  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+    {shopPreviews.map((preview, index) => (
+      <img
+        key={index}
+        src={preview}
+        alt={`Shop Preview ${index + 1}`}
+        className="w-full h-32 object-cover rounded-lg border"
       />
-
-      <button
-        type="button"
-        onClick={verifyOtp}
-        className="bg-green-600 text-white px-4 rounded-lg hover:bg-green-700"
-      >
-        Verify
-      </button>
-    </div>
+    ))}
   </div>
 )}
-                  <label
-  htmlFor="profilePhoto"
-  className="block text-sm font-semibold text-gray-700 mb-2"
->
-  Profile Photo
-</label>
-
-<input
-  type="file"
-  id="profilePhoto"
-  name="profilePhoto"
-  accept="image/*"
-  onChange={(e) =>
-    setProfilePhoto(e.target.files?.[0] || null)
-  }
-  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-/>
-
-<label
-  htmlFor="shopPhoto"
-  className="block text-sm font-semibold text-gray-700 mb-2"
->
-  Shop Photo
-</label>
-
-<input
-  type="file"
-  id="shopPhoto"
-  name="shopPhoto"
-  accept="image/*"
-  onChange={(e) =>
-    setShopPhoto(e.target.files?.[0] || null)
-  }
-  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-/>
             <div>
               <label
                 htmlFor="experience"
@@ -451,12 +470,12 @@ const verifyOtp = async () => {
 
             <div className="flex gap-4 pt-4">
               <button
-  type="submit"
-  disabled={!emailVerified}
-  className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
->
-  Submit Registration
-</button>
+                type="submit"
+                disabled={!emailVerified}
+                className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+              >
+                Submit Registration
+              </button>
               <button
                 type="button"
                 onClick={handleReset}

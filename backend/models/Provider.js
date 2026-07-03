@@ -26,16 +26,15 @@ const providerSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-
     profilePhoto: {
-  type: String,
-  default: "",
-},
+      type: String,
+      default: "",
+    },
 
-shopPhoto: {
-  type: String,
-  default: "",
-},
+    shopPhotos: {
+      type: [String],
+      default: [],
+    },
 
     experience: {
       type: String,
@@ -68,10 +67,10 @@ shopPhoto: {
     },
 
     createdBy: {
-  type: mongoose.Schema.Types.ObjectId,
-  ref: "User",
-  required: true,
-},
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
     createdAt: {
       type: Date,

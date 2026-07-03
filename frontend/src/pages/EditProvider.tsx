@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 export default function EditProvider() {
-
-
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -15,13 +13,13 @@ export default function EditProvider() {
   });
 
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
-  const [shopPhoto, setShopPhoto] = useState<File | null>(null);
+  const [shopPhotos, setShopPhotos] = useState<File[]>([]);
 
   const [currentProfilePhoto, setCurrentProfilePhoto] = useState("");
-  const [currentShopPhoto, setCurrentShopPhoto] = useState("");
+  const [currentShopPhotos, setCurrentShopPhotos] = useState<string[]>([]);
 
   const [profilePreview, setProfilePreview] = useState("");
-  const [shopPreview, setShopPreview] = useState("");
+  const [shopPreviews, setShopPreviews] = useState<string[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [providerId, setProviderId] = useState("");
@@ -44,7 +42,7 @@ export default function EditProvider() {
 
         setProviderId(data._id);
         setCurrentProfilePhoto(data.profilePhoto || "");
-        setCurrentShopPhoto(data.shopPhoto || "");
+        setCurrentShopPhotos(data.shopPhotos || []);
 
         setFormData({
           name: data.name || "",
@@ -66,45 +64,6 @@ export default function EditProvider() {
     fetchProvider();
   }, []);
 
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-
-  //   try {
-  //     const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
-
-  //     const response = await fetch(
-  //       `http://localhost:5000/api/providers/${providerId}`,
-  //       {
-  //         method: "PUT",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${userInfo.token}`,
-  //         },
-  //         body: JSON.stringify({
-  //           location: formData.location,
-  //           phone: formData.phone,
-  //           experience: formData.experience,
-  //           description: formData.description,
-  //           skills: formData.skills
-  //             .split(",")
-  //             .map((skill) => skill.trim())
-  //             .filter(Boolean),
-  //         }),
-  //       },
-  //     );
-
-  //     const data = await response.json();
-
-  //     if (!response.ok) {
-  //       throw new Error(data.message || "Update failed");
-  //     }
-
-  //     alert("Provider updated successfully");
-  //     navigate("/profile");
-  //   } catch (error: any) {
-  //     alert(error.message);
-  //   }
-  // };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -128,8 +87,10 @@ export default function EditProvider() {
         form.append("profilePhoto", profilePhoto);
       }
 
-      if (shopPhoto) {
-        form.append("shopPhoto", shopPhoto);
+      if (shopPhotos.length > 0) {
+        shopPhotos.forEach((photo) => {
+          form.append("shopPhotos", photo);
+        });
       }
 
       const response = await fetch(
@@ -193,9 +154,8 @@ export default function EditProvider() {
             <img
               src={
                 profilePreview ||
-                (currentProfilePhoto
-                  ? `http://localhost:5000/uploads/providers/${currentProfilePhoto}`
-                  : "https://placehold.co/200x200?text=Profile")
+                currentProfilePhoto ||
+                "https://placehold.co/200x200?text=Profile"
               }
               alt={`${formData.name} Profile Photo`}
               className="w-40 h-40 rounded-full object-cover border mb-3"
@@ -219,35 +179,70 @@ export default function EditProvider() {
           </div>
 
           <div>
-            <label htmlFor="shopPhoto" className="block font-medium mb-2">
-              Shop Photo
+            <label htmlFor="shopPhotos" className="block font-medium mb-2">
+              Shop Gallery
             </label>
 
-            <img
-              src={
-                shopPreview ||
-                (currentShopPhoto
-                  ? `http://localhost:5000/uploads/providers/${currentShopPhoto}`
-                  : "https://placehold.co/300x200?text=Shop")
-              }
-              alt={`${formData.name} Shop Photo`}
-              className="w-full h-40 rounded-lg object-cover border mb-3"
-              onError={(e) => {
-                e.currentTarget.src = "https://placehold.co/300x200?text=Shop";
+            {/* Existing Shop Gallery */}
+            {currentShopPhotos.length > 0 && (
+              <>
+                <p className="text-sm font-medium mb-2">Current Shop Photos</p>
+
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+                  {currentShopPhotos.map((photo, index) => (
+                    <img
+                      key={index}
+                      src={photo}
+                      alt={`Shop ${index + 1}`}
+                      className="w-full h-32 object-cover rounded-lg border"
+                      onError={(e) => {
+                        e.currentTarget.src =
+                          "https://placehold.co/300x200?text=Shop";
+                      }}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+
+            <input
+              id="shopPhotos"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => {
+                const files = Array.from(e.target.files || []);
+
+                if (files.length > 5) {
+                  alert("Maximum 5 shop images allowed.");
+                  return;
+                }
+
+                setShopPhotos(files);
+
+                setShopPreviews(files.map((file) => URL.createObjectURL(file)));
               }}
             />
 
-            <input
-              id="shopPhoto"
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                if (e.target.files?.[0]) {
-                  setShopPhoto(e.target.files[0]);
-                  setShopPreview(URL.createObjectURL(e.target.files[0]));
-                }
-              }}
-            />
+            {/* Preview newly selected images */}
+            {shopPreviews.length > 0 && (
+              <>
+                <p className="text-sm font-medium mt-4 mb-2">
+                  New Photos Preview
+                </p>
+
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {shopPreviews.map((preview, index) => (
+                    <img
+                      key={index}
+                      src={preview}
+                      alt={`Preview ${index + 1}`}
+                      className="w-full h-32 object-cover rounded-lg border border-blue-400"
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
 

@@ -10,7 +10,7 @@ export interface Provider {
   status: string;
   description?: string;
   rating: number;
-reviewCount: number;
-   profilePhoto?: string;
-  shopPhoto?: string;
+  reviewCount: number;
+  profilePhoto?: string;
+  shopPhotos?: string[];
 }

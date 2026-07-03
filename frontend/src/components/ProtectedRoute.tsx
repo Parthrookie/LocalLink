@@ -6,9 +6,7 @@ interface Props {
 }
 
 export default function ProtectedRoute({ children }: Props) {
-  const userInfo = JSON.parse(
-    localStorage.getItem("userInfo") || "null"
-  );
+  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
 
   if (!userInfo) {
     return <Navigate to="/admin" replace />;

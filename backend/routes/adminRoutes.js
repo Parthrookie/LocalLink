@@ -10,7 +10,6 @@ const router = express.Router();
 
 // Admin Dashboard Routes
 
-
 router.get("/providers", getAllProviders);
 
 router.put("/approve/:id", approveProvider);

@@ -10,9 +10,9 @@ import favoriteRoutes from "./routes/favoriteRoutes.js";
 import { protectUser } from "./middleware/userAuthMiddleware.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import otpRoutes from "./routes/otpRoutes.js";
+import cloudinary from "./config/cloudinary.js";
 
 dotenv.config();
-
 
 connectDB();
 
@@ -46,14 +46,8 @@ app.use("/api/otp", otpRoutes);
 // User Authentication Route
 app.use("/api/users", userRoutes);
 
-// Provider upload photo
-app.use("/uploads", express.static("uploads"));
-
-
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
-
-
