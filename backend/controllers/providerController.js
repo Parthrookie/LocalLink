@@ -22,9 +22,9 @@ export const registerProvider = async (req, res) => {
           uploadToCloudinary(file.buffer, "locallink/providers/shop"),
         ),
       );
-      console.timeEnd("All Shop Uploads");
+      
 
-      const shopPhotos = uploadedPhotos.map((photo) => photo.secure_url);
+      shopPhotos = uploadedPhotos.map((photo) => photo.secure_url);
     }
 
     let skills = [];

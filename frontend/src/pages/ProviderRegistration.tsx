@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { UserPlus, CheckCircle } from "lucide-react";
 import { showSuccess, showError, showWarning } from "../utils/toast";
+import { useLightboxContext } from "../components/lightbox/LightboxProvider";
+import { toLightboxImages } from "../utils/lightbox";
+
+
 export function ProviderRegistration() {
   const [formData, setFormData] = useState({
     name: "",
@@ -21,6 +25,7 @@ export function ProviderRegistration() {
   const [otpSent, setOtpSent] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
   const [loadingOtp, setLoadingOtp] = useState(false);
+const { openLightbox } = useLightboxContext();
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -77,7 +82,9 @@ export function ProviderRegistration() {
           providerData.append("shopPhotos", photo);
         });
       }
-
+console.log("Profile:", profilePhoto);
+console.log("Shop Photos:", shopPhotos);
+console.log("Shop Photos Count:", shopPhotos.length);
       const response = await fetch("http://localhost:5000/api/providers", {
         method: "POST",
         headers: {
@@ -198,6 +205,17 @@ export function ProviderRegistration() {
       </div>
     );
   }
+
+  const handleOpenShopGallery = (
+  startIndex: number,
+  triggerElement: HTMLElement,
+) => {
+  openLightbox(
+    toLightboxImages(shopPreviews, "Shop Preview"),
+    startIndex,
+    triggerElement,
+  );
+};
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -406,12 +424,15 @@ export function ProviderRegistration() {
             {shopPreviews.length > 0 && (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                 {shopPreviews.map((preview, index) => (
-                  <img
-                    key={index}
-                    src={preview}
-                    alt={`Shop Preview ${index + 1}`}
-                    className="w-full h-32 object-cover rounded-lg border"
-                  />
+                 <img
+  key={index}
+  src={preview}
+  alt={`Shop Preview ${index + 1}`}
+  onClick={(e) => {
+    handleOpenShopGallery(index, e.currentTarget);
+  }}
+  className="w-full h-32 object-cover rounded-lg border cursor-pointer transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+/>
                 ))}
               </div>
             )}

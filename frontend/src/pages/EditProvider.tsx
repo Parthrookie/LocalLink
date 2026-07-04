@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { showSuccess, showError,  } from "../utils/toast";
+import { useLightboxContext } from "../components/lightbox/LightboxProvider";
+import { toLightboxImages } from "../utils/lightbox";
 
 export default function EditProvider() {
   const [formData, setFormData] = useState({
@@ -23,6 +25,7 @@ export default function EditProvider() {
   const [loading, setLoading] = useState(true);
   const [providerId, setProviderId] = useState("");
   const navigate = useNavigate();
+  const { openLightbox } = useLightboxContext();
 
 
   useEffect(() => {
@@ -119,6 +122,28 @@ export default function EditProvider() {
     }
   };
 
+  const handleOpenCurrentShopGallery = (
+  startIndex: number,
+  triggerElement: HTMLElement,
+) => {
+  openLightbox(
+    toLightboxImages(currentShopPhotos, "Shop Photo"),
+    startIndex,
+    triggerElement,
+  );
+};
+
+const handleOpenPreviewGallery = (
+  startIndex: number,
+  triggerElement: HTMLElement,
+) => {
+  openLightbox(
+    toLightboxImages(shopPreviews, "Shop Preview"),
+    startIndex,
+    triggerElement,
+  );
+};
+
   if (loading) {
     return <div>Loading...</div>;
   }
@@ -195,7 +220,10 @@ export default function EditProvider() {
                       key={index}
                       src={photo}
                       alt={`Shop ${index + 1}`}
-                      className="w-full h-32 object-cover rounded-lg border"
+                      onClick={(e) => {
+                        handleOpenCurrentShopGallery(index, e.currentTarget);
+                      }}
+                      className="w-full h-32 object-cover rounded-lg border cursor-pointer transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                       onError={(e) => {
                         e.currentTarget.src =
                           "https://placehold.co/300x200?text=Shop";
@@ -238,7 +266,10 @@ export default function EditProvider() {
                       key={index}
                       src={preview}
                       alt={`Preview ${index + 1}`}
-                      className="w-full h-32 object-cover rounded-lg border border-blue-400"
+                      className="w-full h-32 object-cover rounded-lg border border-blue-400 cursor-pointer transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                      onClick={(e) => {
+  handleOpenPreviewGallery(index, e.currentTarget);
+}}
                     />
                   ))}
                 </div>
