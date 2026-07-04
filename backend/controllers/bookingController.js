@@ -1,15 +1,13 @@
 import Booking from "../models/Booking.js";
 
-// @desc    Create a new booking (Updated to match required schema validation)
+// @desc    Create a new booking
 // @route   POST /api/bookings
 export const createBooking = async (req, res) => {
   try {
-    // 1. Destructure the exact fields required by your Mongoose schema
     const { providerId, phone, bookingDate, address, serviceName } = req.body;
 
-    // 2. Map them directly to your schema validation requirements
     const booking = await Booking.create({
-      customer: req.user._id, // Schema requires 'customer', not 'user'
+      customer: req.user._id, 
       provider: providerId,
       phone,
       bookingDate,
@@ -18,93 +16,115 @@ export const createBooking = async (req, res) => {
     });
 
     res.status(201).json({
+      success: true,
       message: "Booking created successfully",
       booking,
     });
   } catch (error) {
     res.status(500).json({
+      success: false,
       message: error.message,
     });
   }
 };
 
-// @desc    Get all bookings for the logged-in user
+// @desc    Get all bookings for the logged-in customer
 // @route   GET /api/bookings/my-bookings
 export const getMyBookings = async (req, res) => {
   try {
     const bookings = await Booking.find({
-      customer: req.user._id, // Updated to match schema key 'customer'
+      customer: req.user._id, 
     })
       .populate("provider", "name category")
       .sort({ createdAt: -1 });
 
-    res.status(200).json(bookings);
+    res.status(200).json({
+      success: true,
+      bookings,
+    });
   } catch (error) {
     res.status(500).json({
+      success: false,
       message: error.message,
     });
   }
 };
 
-// @desc    Get all bookings for a specific provider
-// @route   GET /api/bookings/provider/:providerId
+// @desc    Get all bookings for the logged-in provider
+// @route   GET /api/bookings/provider
 export const getProviderBookings = async (req, res) => {
   try {
     const bookings = await Booking.find({
-      provider: req.params.providerId,
+      provider: req.user._id, 
     })
-      .populate("customer", "name email") // Populating 'customer' instead of 'user' to follow schema rules
+      .populate("customer", "name email") 
       .sort({ createdAt: -1 });
 
-    res.status(200).json(bookings);
+    res.status(200).json({
+      success: true,
+      bookings,
+    });
   } catch (error) {
     res.status(500).json({
+      success: false,
       message: error.message,
     });
   }
 };
 
-// @desc    Approve a booking
-// @route   PUT /api/bookings/:id/approve
-export const approveBooking = async (req, res) => {
+// @desc    Approve/Accept a booking
+// @route   PATCH /api/bookings/:id/accept
+export const acceptBooking = async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
       return res.status(404).json({
+        success: false,
         message: "Booking not found",
       });
     }
 
+    // Using lowercase to stay consistent across your entire database workflow
     booking.status = "approved";
     await booking.save();
 
-    res.json(booking);
+    res.json({
+      success: true,
+      booking,
+    });
   } catch (error) {
     res.status(500).json({
+      success: false,
       message: error.message,
     });
   }
 };
 
 // @desc    Reject a booking
-// @route   PUT /api/bookings/:id/reject
+// @route   PATCH /api/bookings/:id/reject
 export const rejectBooking = async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
       return res.status(404).json({
+        success: false,
         message: "Booking not found",
       });
     }
 
+    // Using lowercase to stay consistent across your entire database workflow
     booking.status = "rejected";
     await booking.save();
 
-    res.json(booking);
+    res.json({
+      success: true,
+      booking,
+    });
   } catch (error) {
     res.status(500).json({
+      success: false,
       message: error.message,
     });
   }
@@ -118,19 +138,21 @@ export const cancelBooking = async (req, res) => {
 
     if (!booking) {
       return res.status(404).json({
+        success: false,
         message: "Booking not found",
       });
     }
 
-    // Checking 'customer' instead of 'user' to remain aligned with schema rules
     if (booking.customer.toString() !== req.user._id.toString()) {
       return res.status(403).json({
+        success: false,
         message: "Not authorized",
       });
     }
 
     if (booking.status !== "pending") {
       return res.status(400).json({
+        success: false,
         message: "Only pending bookings can be cancelled",
       });
     }
@@ -139,11 +161,13 @@ export const cancelBooking = async (req, res) => {
     await booking.save();
 
     res.json({
+      success: true,
       message: "Booking cancelled successfully",
       booking,
     });
   } catch (error) {
     res.status(500).json({
+      success: false,
       message: error.message,
     });
   }
