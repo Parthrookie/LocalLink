@@ -24,6 +24,7 @@ router.get("/my-bookings", protectUser, getMyBookings);
 // Cancel a booking
 router.put("/:id/cancel", protectUser, cancelBooking);
 
+
 // ==========================================
 // PROVIDER ROUTES
 // ==========================================
@@ -36,5 +37,6 @@ router.patch("/:id/accept", protectUser, acceptBooking);
 
 // Reject a booking
 router.patch("/:id/reject", protectUser, rejectBooking);
+
 
 export default router;
