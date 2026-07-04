@@ -14,6 +14,7 @@ import MyFavorites from "./pages/MyFavorites";
 import EditProvider from "./pages/EditProvider";
 import BookingHistory from "./pages/BookingHistory";
 import ProviderRequests from "./pages/ProviderRequests";
+import MyBookings from "./pages/MyBookings"; // Added this import
 
 export default function App() {
   return (
@@ -109,6 +110,12 @@ export default function App() {
           <Route
             path="/booking-history"
             element={<BookingHistory />}
+          />
+
+          {/* My Bookings */}
+          <Route
+            path="/my-bookings"
+            element={<MyBookings />}
           />
 
           {/* Provider Requests */}
