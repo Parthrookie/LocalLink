@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import { showSuccess, showError } from "../utils/toast";
 import { useNavigate } from "react-router-dom";
 
 export default function AdminLogin() {
@@ -27,7 +27,7 @@ export default function AdminLogin() {
 
 const data = await response.json();
 
-// FOR TEST PURPOSE
+
 
 
 
@@ -43,10 +43,11 @@ localStorage.setItem(
     email,
   })
 );
-
+showSuccess("Login successful");
 navigate("/admin/dashboard");
-    } catch (error) {
+    } catch (error:any) {
       alert("Login failed");
+      showError(error.message);
     }
   };
 

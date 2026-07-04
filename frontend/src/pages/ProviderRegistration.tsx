@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { UserPlus, CheckCircle } from "lucide-react";
-
+import { showSuccess, showError, showWarning } from "../utils/toast";
 export function ProviderRegistration() {
   const [formData, setFormData] = useState({
     name: "",
@@ -16,7 +16,7 @@ export function ProviderRegistration() {
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
   const [shopPhotos, setShopPhotos] = useState<File[]>([]);
   const [submitted, setSubmitted] = useState(false);
-const [shopPreviews, setShopPreviews] = useState<string[]>([]);
+  const [shopPreviews, setShopPreviews] = useState<string[]>([]);
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
@@ -36,7 +36,7 @@ const [shopPreviews, setShopPreviews] = useState<string[]>([]);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailVerified) {
-      alert("Please verify your email first.");
+      showWarning("Please verify your email first.");
       return;
     }
 
@@ -72,11 +72,11 @@ const [shopPreviews, setShopPreviews] = useState<string[]>([]);
         providerData.append("profilePhoto", profilePhoto);
       }
 
-     if (shopPhotos.length > 0) {
-  shopPhotos.forEach((photo) => {
-    providerData.append("shopPhotos", photo);
-  });
-}
+      if (shopPhotos.length > 0) {
+        shopPhotos.forEach((photo) => {
+          providerData.append("shopPhotos", photo);
+        });
+      }
 
       const response = await fetch("http://localhost:5000/api/providers", {
         method: "POST",
@@ -93,6 +93,7 @@ const [shopPreviews, setShopPreviews] = useState<string[]>([]);
       setSubmitted(true);
     } catch (error) {
       console.error("Error:", error);
+      showError("Failed to register provider. Please try again.");
     }
   };
   const handleReset = () => {
@@ -111,7 +112,7 @@ const [shopPreviews, setShopPreviews] = useState<string[]>([]);
 
   const sendOtp = async () => {
     if (!formData.email) {
-      alert("Please enter your email first.");
+      showWarning("Please enter your email first.");
       return;
     }
 
@@ -132,13 +133,13 @@ const [shopPreviews, setShopPreviews] = useState<string[]>([]);
 
       if (data.success) {
         setOtpSent(true);
-        alert("OTP sent to your email.");
+        showSuccess("OTP sent! Please check your email.");
       } else {
-        alert(data.message);
+        showError(data.message);
       }
     } catch (error) {
       console.error(error);
-      alert("Failed to send OTP.");
+      showError("Failed to send OTP.");
     } finally {
       setLoadingOtp(false);
     }
@@ -161,13 +162,13 @@ const [shopPreviews, setShopPreviews] = useState<string[]>([]);
 
       if (data.success) {
         setEmailVerified(true);
-        alert("Email verified successfully.");
+        showSuccess("Email verified successfully.");
       } else {
-        alert(data.message);
+        showError(data.message);
       }
     } catch (error) {
       console.error(error);
-      alert("OTP verification failed.");
+      showError("OTP verification failed.");
     }
   };
 
@@ -381,41 +382,39 @@ const [shopPreviews, setShopPreviews] = useState<string[]>([]);
             </label>
 
             <input
-            id="shopPhotos"
+              id="shopPhotos"
               type="file"
-  name="shopPhotos"
-  accept="image/*"
-  multiple
- onChange={(e) => {
-  const files = Array.from(e.target.files || []);
+              name="shopPhotos"
+              accept="image/*"
+              multiple
+              onChange={(e) => {
+                const files = Array.from(e.target.files || []);
 
-  if (files.length > 5) {
-    alert("Maximum 5 shop images allowed.");
-    return;
-  }
+                if (files.length > 5) {
+                  alert("Maximum 5 shop images allowed.");
+                  return;
+                }
 
-  setShopPhotos(files);
+                setShopPhotos(files);
 
-  const previews = files.map((file) =>
-    URL.createObjectURL(file)
-  );
+                const previews = files.map((file) => URL.createObjectURL(file));
 
-  setShopPreviews(previews);
-}}
+                setShopPreviews(previews);
+              }}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg"
             />
             {shopPreviews.length > 0 && (
-  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
-    {shopPreviews.map((preview, index) => (
-      <img
-        key={index}
-        src={preview}
-        alt={`Shop Preview ${index + 1}`}
-        className="w-full h-32 object-cover rounded-lg border"
-      />
-    ))}
-  </div>
-)}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+                {shopPreviews.map((preview, index) => (
+                  <img
+                    key={index}
+                    src={preview}
+                    alt={`Shop Preview ${index + 1}`}
+                    className="w-full h-32 object-cover rounded-lg border"
+                  />
+                ))}
+              </div>
+            )}
             <div>
               <label
                 htmlFor="experience"

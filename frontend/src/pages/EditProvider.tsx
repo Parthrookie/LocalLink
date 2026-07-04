@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { showSuccess, showError,  } from "../utils/toast";
+
 export default function EditProvider() {
   const [formData, setFormData] = useState({
     name: "",
@@ -14,16 +16,15 @@ export default function EditProvider() {
 
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
   const [shopPhotos, setShopPhotos] = useState<File[]>([]);
-
   const [currentProfilePhoto, setCurrentProfilePhoto] = useState("");
   const [currentShopPhotos, setCurrentShopPhotos] = useState<string[]>([]);
-
   const [profilePreview, setProfilePreview] = useState("");
   const [shopPreviews, setShopPreviews] = useState<string[]>([]);
-
   const [loading, setLoading] = useState(true);
   const [providerId, setProviderId] = useState("");
   const navigate = useNavigate();
+
+
   useEffect(() => {
     const fetchProvider = async () => {
       try {
@@ -110,11 +111,11 @@ export default function EditProvider() {
         throw new Error(data.message);
       }
 
-      alert("Provider updated successfully");
+      showSuccess("Provider updated successfully");
 
       navigate("/profile");
     } catch (error: any) {
-      alert(error.message);
+      showError(error.message);
     }
   };
 

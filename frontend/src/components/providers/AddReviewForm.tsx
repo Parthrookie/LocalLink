@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { showSuccess,showError} from "../../utils/toast";
 
 interface Props {
   providerId: string;
@@ -34,14 +35,14 @@ export default function AddReviewForm({ providerId, onReviewAdded }: Props) {
         throw new Error(data.message);
       }
 
-      alert("Review submitted!");
+      showSuccess("Review submitted!");
       onReviewAdded();
 
       setRating(5);
       setComment("");
-    } catch (error) {
+    } catch (error:any) {
       console.error(error);
-      alert("Failed to submit review");
+      showError(error.message);
     }
   };
 

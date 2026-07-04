@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { Link } from "react-router-dom";
+import { showSuccess, showError } from "../utils/toast";
 
 export function Login() {
   const navigate = useNavigate();
@@ -34,11 +35,11 @@ export function Login() {
 
       localStorage.setItem("userInfo", JSON.stringify(data));
 
-      alert("Login Successful");
+      showSuccess("Login successful");
 
       navigate("/profile");
     } catch (error: any) {
-      alert(error.message);
+      showError(error.message);
     }
   };
 

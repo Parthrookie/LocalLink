@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Shield, CheckCircle, XCircle, Clock, AlertCircle } from "lucide-react";
-
+import { showSuccess, showError } from "../utils/toast";
+import { useLightboxContext } from "../components/lightbox/LightboxProvider";
+import { toLightboxImages } from "../utils/lightbox";
 interface Provider {
   _id: string;
   name: string;
@@ -25,6 +27,7 @@ export function AdminDashboard() {
     null,
   );
   const [searchTerm, setSearchTerm] = useState("");
+  const { openLightbox } = useLightboxContext();
 
   useEffect(() => {
     fetchProviders();
@@ -59,8 +62,10 @@ export function AdminDashboard() {
       });
 
       await fetchProviders();
+      showSuccess("Provider approved successfully.");
     } catch (error) {
       console.error("Error approving provider:", error);
+      showError("Failed to approve provider.");
     }
   };
 
@@ -71,8 +76,10 @@ export function AdminDashboard() {
       });
 
       await fetchProviders();
+      showSuccess("Provider rejected successfully.");
     } catch (error) {
       console.error("Error rejecting provider:", error);
+      showError("Failed to reject provider.");
     }
   };
 
@@ -102,6 +109,18 @@ export function AdminDashboard() {
   const DEFAULT_PROFILE = "https://placehold.co/120x120?text=Profile";
 
   const DEFAULT_SHOP = "https://placehold.co/120x120?text=Shop";
+
+  const handleOpenShopGallery = (
+    photos: string[],
+    startIndex: number,
+    triggerElement: HTMLElement,
+  ) => {
+    openLightbox(
+      toLightboxImages(photos, "Shop Photo"),
+      startIndex,
+      triggerElement,
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -245,32 +264,13 @@ export function AdminDashboard() {
                   </div>
 
                   {/* Shop Gallery */}
-                  <div>
-                    <p className="text-xs text-gray-500 mb-2 text-center">
-                      Shop Gallery
+                  <div className="mt-2 text-center">
+                    <p className="text-xs text-gray-500">
+                      📷 {(provider.shopPhotos ?? []).length} Shop{" "}
+                      {(provider.shopPhotos ?? []).length === 1
+                        ? "Photo"
+                        : "Photos"}
                     </p>
-
-                    {(provider.shopPhotos ?? []).length > 0 ? (
-                      <div className="grid grid-cols-2 gap-2">
-                        {(provider.shopPhotos ?? []).map((photo, index) => (
-                          <img
-                            key={index}
-                            src={photo}
-                            alt={`Shop ${index + 1}`}
-                            className="w-24 h-24 rounded-lg object-cover border"
-                            onError={(e) => {
-                              e.currentTarget.src = DEFAULT_SHOP;
-                            }}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <img
-                        src={DEFAULT_SHOP}
-                        alt="No Shop Photos"
-                        className="w-24 h-24 rounded-lg object-cover border"
-                      />
-                    )}
                   </div>
                 </div>
                 <div className="flex-1">
@@ -359,6 +359,8 @@ export function AdminDashboard() {
           </div>
         )}
       </div>
+      {/* MODAL */}
+
       {selectedProvider && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
@@ -392,7 +394,17 @@ export function AdminDashboard() {
                 </p>
 
                 {(selectedProvider.shopPhotos ?? []).length > 0 ? (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div
+                    className="grid grid-cols-2 gap-3 cursor-pointer
+transition-transform
+duration-200
+hover:scale-[1.02]
+hover:shadow-lg
+focus-visible:outline-none
+focus-visible:ring-2
+focus-visible:ring-blue-500
+focus-visible:ring-offset-2"
+                  >
                     {(selectedProvider.shopPhotos ?? []).map((photo, index) => (
                       <img
                         key={index}
@@ -401,6 +413,13 @@ export function AdminDashboard() {
                         className="w-32 h-32 rounded-lg object-cover border"
                         onError={(e) => {
                           e.currentTarget.src = DEFAULT_SHOP;
+                        }}
+                        onClick={(e) => {
+                          handleOpenShopGallery(
+                            selectedProvider.shopPhotos ?? [],
+                            index,
+                            e.currentTarget,
+                          );
                         }}
                       />
                     ))}

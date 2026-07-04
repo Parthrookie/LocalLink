@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { UserBooking } from "../types/profile";
+import { showSuccess, showError } from "../utils/toast";
 import { profileStyles } from "../styles/profile";
 
 export default function BookingHistory() {
@@ -55,7 +56,7 @@ export default function BookingHistory() {
         throw new Error(data.message || "Cancellation failed");
       }
 
-      alert("Booking cancelled successfully");
+      showSuccess("Booking cancelled successfully");
 
       setUserBookings((prev) =>
         prev.map((booking) =>
@@ -66,6 +67,7 @@ export default function BookingHistory() {
       );
     } catch (error: any) {
       alert(error.message);
+      showError(error.message);
     }
   };
 

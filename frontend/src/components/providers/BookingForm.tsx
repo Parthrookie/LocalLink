@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { showSuccess,showError,showWarning} from "../../utils/toast";
 interface BookingFormProps {
   providerId: string;
   onClose: () => void;
@@ -16,12 +17,12 @@ export default function BookingForm({
 
   const handleBooking = async () => {
     if (!localStorage.getItem("userToken")) {
-      alert("Please login first");
+     showWarning("Please login first");
       return;
     }
 
     if (!customerPhone.trim()) {
-      alert("Please enter phone number");
+      showWarning("Please enter phone number");
       return;
     }
 
@@ -60,8 +61,10 @@ export default function BookingForm({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Booking failed");
-      }
+  throw new Error(data.message);
+}
+
+showSuccess(data.message);
 
       alert("Booking successful!");
 
@@ -73,7 +76,8 @@ export default function BookingForm({
       onClose();
     } catch (error: any) {
       console.error(error);
-      alert(error.message || "Booking failed");
+          showError(error.message);
+      
     } finally {
       setBookingLoading(false);
     }
@@ -99,8 +103,9 @@ export default function BookingForm({
 
       {/* Date and Time input */}
       <div>
-        <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wider">Booking Date & Time</label>
+        <label htmlFor="bookingDate" className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wider">Booking Date & Time</label>
         <input
+        id="bookingDate"
           type="datetime-local"
           value={bookingDate}
           onChange={(e) => setBookingDate(e.target.value)}

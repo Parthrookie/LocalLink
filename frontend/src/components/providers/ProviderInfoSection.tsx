@@ -1,6 +1,8 @@
 import type { Provider } from "../../types/provider";
 import { providerStyles } from "../../styles/providerStyles";
 import { Briefcase, MapPin } from "lucide-react";
+import { useLightboxContext } from "../lightbox/LightboxProvider";
+import { toLightboxImages } from "../../utils/lightbox";
 
 interface Props {
   provider: Provider;
@@ -8,6 +10,12 @@ interface Props {
 
 export default function ProviderInfoSection({ provider }: Props) {
   const shopPhotos = provider.shopPhotos ?? [];
+  const { openLightbox } = useLightboxContext();
+
+  const lightboxImages = toLightboxImages(
+  shopPhotos,
+  `${provider.name} Shop`
+);
 
   return (
     <div className="space-y-6">
@@ -22,11 +30,18 @@ export default function ProviderInfoSection({ provider }: Props) {
                 key={index}
                 src={photo}
                 alt={`${provider.name} Shop ${index + 1}`}
-                className="w-full h-40 object-cover rounded-lg border"
+                className="w-full h-40 object-cover rounded-lg border cursor-pointer hover:opacity-90 transition"
                 onError={(e) => {
                   e.currentTarget.src =
                     "https://placehold.co/600x300?text=Shop+Gallery";
                 }}
+                 onClick={(e) =>
+  openLightbox(
+    lightboxImages,
+    index,
+    e.currentTarget
+  )
+}
               />
             ))}
           </div>

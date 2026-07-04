@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { showSuccess, showError, showWarning } from "../utils/toast";
 
 export function Signup() {
   const navigate = useNavigate();
@@ -11,43 +12,33 @@ export function Signup() {
     confirmPassword: "",
   });
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
   };
 
-  const handleSubmit = async (
-    e: React.FormEvent
-  ) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      formData.password !==
-      formData.confirmPassword
-    ) {
-      alert("Passwords do not match");
+    if (formData.password !== formData.confirmPassword) {
+      showWarning("Passwords do not match");
       return;
     }
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/users/signup",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            password: formData.password,
-          }),
-        }
-      );
+      const response = await fetch("http://localhost:5000/api/users/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
 
       const data = await response.json();
 
@@ -55,35 +46,23 @@ export function Signup() {
         throw new Error(data.message);
       }
 
-      localStorage.setItem(
-        "userToken",
-        data.token
-      );
+      localStorage.setItem("userToken", data.token);
 
-      localStorage.setItem(
-        "userInfo",
-        JSON.stringify(data)
-      );
+      localStorage.setItem("userInfo", JSON.stringify(data));
 
-      alert("Signup Successful");
+      showSuccess("Signup successful");
 
       navigate("/profile");
-
     } catch (error: any) {
-      alert(error.message);
+      showError(error.message);
     }
   };
 
   return (
     <div className="max-w-md mx-auto mt-10 bg-white p-6 rounded-lg shadow">
-      <h1 className="text-2xl font-bold mb-6">
-        User Signup
-      </h1>
+      <h1 className="text-2xl font-bold mb-6">User Signup</h1>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
+      <form onSubmit={handleSubmit} className="space-y-4">
         <input
           type="text"
           name="name"
