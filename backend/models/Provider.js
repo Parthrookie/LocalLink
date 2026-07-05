@@ -66,6 +66,35 @@ const providerSchema = new mongoose.Schema(
       default: "pending",
     },
 
+    rejectionReason: {
+  type: String,
+  default: "",
+},
+
+reviewHistory: [
+  {
+    action: {
+      type: String,
+      enum: ["approved", "rejected", "resubmitted"],
+      required: true,
+    },
+
+    reason: {
+      type: String,
+      default: "",
+    },
+
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+],
+resubmissionCount: {
+  type: Number,
+  default: 0,
+},
+
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

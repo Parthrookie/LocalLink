@@ -26,6 +26,7 @@ export default function EditProvider() {
   const [providerId, setProviderId] = useState("");
   const navigate = useNavigate();
   const { openLightbox } = useLightboxContext();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
 
   useEffect(() => {
@@ -70,6 +71,8 @@ export default function EditProvider() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    setIsSubmitting(true);
 
     try {
       const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
@@ -119,7 +122,9 @@ export default function EditProvider() {
       navigate("/profile");
     } catch (error: any) {
       showError(error.message);
-    }
+    }finally {
+  setIsSubmitting(false);
+}
   };
 
   const handleOpenCurrentShopGallery = (
@@ -352,11 +357,36 @@ const handleOpenPreviewGallery = (
         />
 
         <button
-          type="submit"
-          className="bg-blue-600 text-white px-6 py-3 rounded"
-        >
-          Update Provider
-        </button>
+  type="submit"
+  disabled={isSubmitting}
+  className="bg-blue-600 text-white px-6 py-3 rounded disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+>
+  {isSubmitting && (
+    <svg
+      className="h-5 w-5 animate-spin"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="4"
+      />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+      />
+    </svg>
+  )}
+
+  {isSubmitting ? "Saving..." : "Update Provider"}
+</button>
       </form>
     </div>
   );

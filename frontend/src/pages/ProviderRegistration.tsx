@@ -26,6 +26,7 @@ export function ProviderRegistration() {
   const [emailVerified, setEmailVerified] = useState(false);
   const [loadingOtp, setLoadingOtp] = useState(false);
 const { openLightbox } = useLightboxContext();
+const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -38,71 +39,140 @@ const { openLightbox } = useLightboxContext();
     });
   };
 
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (!emailVerified) {
+  //     showWarning("Please verify your email first.");
+  //     return;
+  //   }
+
+  //   try {
+  //     const token = localStorage.getItem("userToken");
+
+  //     const providerData = new FormData();
+
+  //     providerData.append("name", formData.name);
+  //     providerData.append("category", formData.serviceCategory);
+  //     providerData.append("location", formData.location);
+  //     providerData.append("phone", formData.phone);
+  //     providerData.append("email", formData.email);
+  //     providerData.append("experience", formData.experience);
+
+  //     providerData.append(
+  //       "skills",
+  //       JSON.stringify(
+  //         formData.skills
+  //           .split(",")
+  //           .map((skill) => skill.trim())
+  //           .filter((skill) => skill.length > 0)
+  //           .map(
+  //             (skill) =>
+  //               skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase(),
+  //           ),
+  //       ),
+  //     );
+
+  //     providerData.append("description", formData.description);
+
+  //     if (profilePhoto) {
+  //       providerData.append("profilePhoto", profilePhoto);
+  //     }
+
+  //     if (shopPhotos.length > 0) {
+  //       shopPhotos.forEach((photo) => {
+  //         providerData.append("shopPhotos", photo);
+  //       });
+  //     }
+  //     const response = await fetch("http://localhost:5000/api/providers", {
+  //       method: "POST",
+  //       headers: {
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //       body: providerData,
+  //     });
+
+  //     const data = await response.json();
+
+  //     console.log("Saved:", data);
+
+  //     setSubmitted(true);
+  //   } catch (error) {
+  //     console.error("Error:", error);
+  //     showError("Failed to register provider. Please try again.");
+  //   }
+  // };
+
+
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailVerified) {
-      showWarning("Please verify your email first.");
-      return;
+  e.preventDefault();
+
+  if (!emailVerified) {
+    showWarning("Please verify your email first.");
+    return;
+  }
+
+  setIsSubmitting(true);
+
+  try {
+    const token = localStorage.getItem("userToken");
+
+    const providerData = new FormData();
+
+    providerData.append("name", formData.name);
+    providerData.append("category", formData.serviceCategory);
+    providerData.append("location", formData.location);
+    providerData.append("phone", formData.phone);
+    providerData.append("email", formData.email);
+    providerData.append("experience", formData.experience);
+
+    providerData.append(
+      "skills",
+      JSON.stringify(
+        formData.skills
+          .split(",")
+          .map((skill) => skill.trim())
+          .filter((skill) => skill.length > 0)
+          .map(
+            (skill) =>
+              skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase(),
+          ),
+      ),
+    );
+
+    providerData.append("description", formData.description);
+
+    if (profilePhoto) {
+      providerData.append("profilePhoto", profilePhoto);
     }
 
-    try {
-      const token = localStorage.getItem("userToken");
-
-      const providerData = new FormData();
-
-      providerData.append("name", formData.name);
-      providerData.append("category", formData.serviceCategory);
-      providerData.append("location", formData.location);
-      providerData.append("phone", formData.phone);
-      providerData.append("email", formData.email);
-      providerData.append("experience", formData.experience);
-
-      providerData.append(
-        "skills",
-        JSON.stringify(
-          formData.skills
-            .split(",")
-            .map((skill) => skill.trim())
-            .filter((skill) => skill.length > 0)
-            .map(
-              (skill) =>
-                skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase(),
-            ),
-        ),
-      );
-
-      providerData.append("description", formData.description);
-
-      if (profilePhoto) {
-        providerData.append("profilePhoto", profilePhoto);
-      }
-
-      if (shopPhotos.length > 0) {
-        shopPhotos.forEach((photo) => {
-          providerData.append("shopPhotos", photo);
-        });
-      }
-console.log("Profile:", profilePhoto);
-console.log("Shop Photos:", shopPhotos);
-console.log("Shop Photos Count:", shopPhotos.length);
-      const response = await fetch("http://localhost:5000/api/providers", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: providerData,
+    if (shopPhotos.length > 0) {
+      shopPhotos.forEach((photo) => {
+        providerData.append("shopPhotos", photo);
       });
-
-      const data = await response.json();
-
-      console.log("Saved:", data);
-
-      setSubmitted(true);
-    } catch (error) {
-      console.error("Error:", error);
-      showError("Failed to register provider. Please try again.");
     }
-  };
+
+    const response = await fetch("http://localhost:5000/api/providers", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: providerData,
+    });
+
+    const data = await response.json();
+
+    console.log("Saved:", data);
+
+    setSubmitted(true);
+  } catch (error) {
+    console.error("Error:", error);
+    showError("Failed to register provider. Please try again.");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+ 
+ 
   const handleReset = () => {
     setFormData({
       name: "",
@@ -490,12 +560,36 @@ console.log("Shop Photos Count:", shopPhotos.length);
 
             <div className="flex gap-4 pt-4">
               <button
-                type="submit"
-                disabled={!emailVerified}
-                className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
-              >
-                Submit Registration
-              </button>
+  type="submit"
+  disabled={!emailVerified || isSubmitting}
+  className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+>
+  {isSubmitting && (
+    <svg
+      className="h-5 w-5 animate-spin"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="4"
+      />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+      />
+    </svg>
+  )}
+
+  {isSubmitting ? "Submitting..." : "Submit Registration"}
+</button>
               <button
                 type="button"
                 onClick={handleReset}

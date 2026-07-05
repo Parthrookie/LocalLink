@@ -95,31 +95,112 @@ export const getAllProviders = async (req, res) => {
   }
 };
 
+
+// export const approveProvider = async (req, res) => {
+//   try {
+//     const provider = await Provider.findByIdAndUpdate(
+//       req.params.id,
+//       {
+//         status: "approved",
+//         rejectionReason: "",
+//       },
+//       { new: true },
+//     );
+
+//     res.json(provider);
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// };
+
 export const approveProvider = async (req, res) => {
   try {
-    const provider = await Provider.findByIdAndUpdate(
-      req.params.id,
-      { status: "approved" },
-      { new: true },
-    );
+    const provider = await Provider.findById(req.params.id);
+
+    if (!provider) {
+      return res.status(404).json({
+        message: "Provider not found",
+      });
+    }
+
+    provider.status = "approved";
+    provider.rejectionReason = "";
+
+    provider.reviewHistory.push({
+      action: "approved",
+    });
+
+    await provider.save();
 
     res.json(provider);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
+
+// export const rejectProvider = async (req, res) => {
+//   try {
+//     const { reason } = req.body;
+
+//     if (!reason || !reason.trim()) {
+//       return res.status(400).json({
+//         message: "Rejection reason is required.",
+//       });
+//     }
+
+//     const provider = await Provider.findByIdAndUpdate(
+//       req.params.id,
+//       {
+//         status: "rejected",
+//         rejectionReason: reason.trim(),
+//       },
+//       { new: true },
+//     );
+
+//     res.json(provider);
+//   } catch (error) {
+//     res.status(500).json({
+//       message: error.message,
+//     });
+//   }
+// };
+
 export const rejectProvider = async (req, res) => {
   try {
-    const provider = await Provider.findByIdAndUpdate(
-      req.params.id,
-      { status: "rejected" },
-      { new: true },
-    );
+    const { reason } = req.body;
+
+    if (!reason || !reason.trim()) {
+      return res.status(400).json({
+        message: "Rejection reason is required.",
+      });
+    }
+
+    const provider = await Provider.findById(req.params.id);
+
+    if (!provider) {
+      return res.status(404).json({
+        message: "Provider not found",
+      });
+    }
+
+    provider.status = "rejected";
+    provider.rejectionReason = reason.trim();
+
+    provider.reviewHistory.push({
+      action: "rejected",
+      reason: reason.trim(),
+    });
+
+    await provider.save();
 
     res.json(provider);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
@@ -214,6 +295,42 @@ export const updateProvider = async (req, res) => {
 
       provider.shopPhotos = shopPhotos;
     }
+
+    const updatedProvider = await provider.save();
+
+    res.status(200).json(updatedProvider);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+export const submitProviderForReview = async (req, res) => {
+  try {
+    const provider = await Provider.findOne({
+      createdBy: req.user._id,
+    });
+
+    if (!provider) {
+      return res.status(404).json({
+        message: "Provider not found.",
+      });
+    }
+
+    if (provider.status !== "rejected") {
+      return res.status(400).json({
+        message: "Only rejected applications can be resubmitted.",
+      });
+    }
+
+    provider.status = "pending";
+    provider.rejectionReason = "";
+    provider.resubmissionCount += 1;
+
+    provider.reviewHistory.push({
+  action: "resubmitted",
+});
 
     const updatedProvider = await provider.save();
 

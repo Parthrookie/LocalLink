@@ -3,6 +3,15 @@ import { Shield, CheckCircle, XCircle, Clock, AlertCircle } from "lucide-react";
 import { showSuccess, showError } from "../utils/toast";
 import { useLightboxContext } from "../components/lightbox/LightboxProvider";
 import { toLightboxImages } from "../utils/lightbox";
+import RejectReasonModal from "../components/RejectReasonModal";
+
+interface ReviewHistoryItem {
+  _id: string;
+  action: "approved" | "rejected" | "resubmitted";
+  reason: string;
+  createdAt: string;
+}
+
 interface Provider {
   _id: string;
   name: string;
@@ -16,6 +25,35 @@ interface Provider {
   shopPhotos?: string[];
   skills?: string;
   description?: string;
+
+  resubmissionCount: number;
+
+  reviewHistory: ReviewHistoryItem[];
+}
+
+
+interface Provider {
+  _id: string;
+  name: string;
+  category: string;
+  location: string;
+  phone: string;
+  email: string;
+  experience: string;
+  status: "pending" | "approved" | "rejected";
+  profilePhoto?: string;
+  shopPhotos?: string[];
+  skills?: string;
+  description?: string;
+  resubmissionCount: number;
+   reviewHistory: ReviewHistoryItem[];
+}
+
+interface RejectReasonModalProps {
+  isOpen: boolean;
+  isSubmitting: boolean;
+  onClose: () => void;
+  onConfirm: (reason: string) => void;
 }
 
 export function AdminDashboard() {
@@ -28,6 +66,12 @@ export function AdminDashboard() {
   );
   const [searchTerm, setSearchTerm] = useState("");
   const { openLightbox } = useLightboxContext();
+
+  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+
+const [providerToReject, setProviderToReject] = useState<Provider | null>(null);
+
+const [isRejecting, setIsRejecting] = useState(false);
 
   useEffect(() => {
     fetchProviders();
@@ -55,6 +99,19 @@ export function AdminDashboard() {
     }
   };
 
+
+  const openRejectModal = (provider: Provider) => {
+  setProviderToReject(provider);
+  setIsRejectModalOpen(true);
+};
+
+const closeRejectModal = () => {
+  if (isRejecting) return;
+
+  setIsRejectModalOpen(false);
+  setProviderToReject(null);
+};
+
   const handleApprove = async (id: string) => {
     try {
       await fetch(`http://localhost:5000/api/admin/approve/${id}`, {
@@ -69,19 +126,32 @@ export function AdminDashboard() {
     }
   };
 
-  const handleReject = async (id: string) => {
-    try {
-      await fetch(`http://localhost:5000/api/admin/reject/${id}`, {
-        method: "PUT",
-      });
+  const handleReject = async (id: string, reason: string) => {
+  try {
+    setIsRejecting(true);
 
-      await fetchProviders();
-      showSuccess("Provider rejected successfully.");
-    } catch (error) {
-      console.error("Error rejecting provider:", error);
-      showError("Failed to reject provider.");
-    }
-  };
+    await fetch(`http://localhost:5000/api/admin/reject/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        reason,
+      }),
+    });
+
+    await fetchProviders();
+
+    showSuccess("Provider rejected successfully.");
+
+    closeRejectModal();
+  } catch (error) {
+    console.error("Error rejecting provider:", error);
+    showError("Failed to reject provider.");
+  } finally {
+    setIsRejecting(false);
+  }
+};
 
   const safeProviders = Array.isArray(providers) ? providers : [];
 
@@ -288,6 +358,11 @@ export function AdminDashboard() {
                     >
                       {provider.status}
                     </span>
+                    {provider.resubmissionCount > 0 && (
+    <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700">
+      🔁 Resubmission #{provider.resubmissionCount}
+    </span>
+  )}
                   </div>
 
                   <div className="grid md:grid-cols-2 gap-3 text-sm">
@@ -339,7 +414,7 @@ export function AdminDashboard() {
                       </button>
 
                       <button
-                        onClick={() => handleReject(provider._id)}
+                        onClick={() => openRejectModal(provider)}
                         className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 flex items-center justify-center gap-2"
                       >
                         <XCircle className="h-5 w-5" />
@@ -484,6 +559,65 @@ focus-visible:ring-offset-2"
               </div>
             </div>
 
+            {/* Review History */}
+<div className="mt-8 border-t pt-6">
+  <h3 className="text-lg font-semibold mb-4">
+    Review History
+  </h3>
+
+  {selectedProvider.reviewHistory?.length ? (
+    <div className="space-y-4">
+      {[...selectedProvider.reviewHistory]
+        .reverse()
+        .map((item) => (
+          <div
+            key={item._id}
+            className="rounded-lg border bg-gray-50 p-4"
+          >
+            <div className="flex items-center justify-between">
+              <span
+                className={`font-semibold ${
+                  item.action === "approved"
+                    ? "text-green-600"
+                    : item.action === "rejected"
+                      ? "text-red-600"
+                      : "text-blue-600"
+                }`}
+              >
+                {item.action === "approved" && "🟢 Approved"}
+
+                {item.action === "rejected" && "🔴 Rejected"}
+
+                {item.action === "resubmitted" &&
+                  "🔁 Resubmitted"}
+              </span>
+
+              <span className="text-sm text-gray-500">
+                {new Date(item.createdAt).toLocaleString()}
+              </span>
+            </div>
+
+            {item.reason && (
+              <div className="mt-3">
+                <p className="text-sm font-medium text-gray-700">
+                  Reason
+                </p>
+
+                <p className="text-sm text-gray-600 mt-1">
+                  {item.reason}
+                </p>
+              </div>
+            )}
+          </div>
+        ))}
+    </div>
+  ) : (
+    <p className="text-gray-500">
+      No review history available.
+    </p>
+  )}
+</div>
+
             {/* Action Buttons */}
             {selectedProvider.status === "pending" && (
               <div className="flex gap-3 mt-8 justify-end">
@@ -498,19 +632,30 @@ focus-visible:ring-offset-2"
                 </button>
 
                 <button
-                  onClick={async () => {
-                    await handleReject(selectedProvider._id);
-                    setSelectedProvider(null);
-                  }}
-                  className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
-                >
-                  Reject
-                </button>
+  onClick={() => {
+    openRejectModal(selectedProvider);
+    setSelectedProvider(null);
+  }}
+  className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+>
+  Reject
+</button>
               </div>
             )}
           </div>
         </div>
       )}
+      <RejectReasonModal
+  isOpen={isRejectModalOpen}
+  isSubmitting={isRejecting}
+  onClose={closeRejectModal}
+  onConfirm={(reason) => {
+    if (!providerToReject) return;
+
+    handleReject(providerToReject._id, reason);
+  }}
+/>
     </div>
   );
 }
+

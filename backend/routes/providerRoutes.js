@@ -5,6 +5,7 @@ import {
   getProviderById,
   getMyProvider,
   updateProvider,
+  submitProviderForReview,
 } from "../controllers/providerController.js";
 
 import { protectUser } from "../middleware/userAuthMiddleware.js";
@@ -57,6 +58,14 @@ router.post(
 router.get("/", getProviders);
 
 router.get("/my-provider", protectUser, getMyProvider);
+
+router.put(
+  "/my-provider/resubmit",
+  protectUser,
+  submitProviderForReview,
+);
+
+
 //Return provider by ID
 
 router.get("/:id", getProviderById);

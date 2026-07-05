@@ -7,6 +7,8 @@ export interface User {
 export interface Provider {
   _id: string;
   name: string;
+  status: "pending" | "approved" | "rejected";
+  rejectionReason?: string;
 }
 
 export interface Booking {
