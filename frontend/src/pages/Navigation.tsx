@@ -1,6 +1,6 @@
 import { ListFilter, LogOut, Shield, User, UserPlus,Heart } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-
+import NotificationBell from "../components/NotificationBell";
 export function Navigation() {
   // Navigation for User Sign-UP and log-In
 
@@ -83,7 +83,7 @@ export function Navigation() {
               </Link>
             )}
 
-             {userInfo &&(  <Link
+             {/* {userInfo &&(  <Link
                   to="/profile"
                   className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
                     isActive("/profile")
@@ -93,7 +93,22 @@ export function Navigation() {
                 >
                   <User className="h-5 w-5" />
                   <span>Profile</span>
-                </Link>)}
+                </Link>)} */}
+                {userInfo && <NotificationBell />}
+
+{userInfo && (
+  <Link
+    to="/profile"
+    className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
+      isActive("/profile")
+        ? "bg-blue-100 text-blue-700"
+        : "text-gray-700 hover:bg-gray-100"
+    }`}
+  >
+    <User className="h-5 w-5" />
+    <span>Profile</span>
+  </Link>
+)}
 
                 
             {userInfo?.role === "admin" && (

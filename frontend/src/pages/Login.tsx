@@ -38,6 +38,7 @@ export function Login() {
       showSuccess("Login successful");
 
       navigate("/profile");
+      window.location.reload();
     } catch (error: any) {
       showError(error.message);
     }

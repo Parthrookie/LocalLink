@@ -13,4 +13,5 @@ export interface Provider {
   reviewCount: number;
   profilePhoto?: string;
   shopPhotos?: string[];
+  createdBy: string;
 }

@@ -1,5 +1,13 @@
 import Provider from "../models/Provider.js";
 import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+// import {
+//   sendProviderSubmittedEmail,
+//   sendProviderApprovedEmail,
+//   sendProviderRejectedEmail,
+//   sendProviderResubmittedEmail,
+// } from "../utils/email/providerEmails.js";
+
+import NotificationService from "../services/notificationService.js";
 
 export const registerProvider = async (req, res) => {
   try {
@@ -40,6 +48,17 @@ export const registerProvider = async (req, res) => {
       shopPhotos,
       createdBy: req.user._id,
     });
+
+// try {
+//   await sendProviderSubmittedEmail(provider);
+// } catch (error) {
+//   console.error(
+//     "Failed to send provider registration email:",
+//     error.message,
+//   );
+// }
+
+await NotificationService.providerSubmitted(provider);
 
     res.status(201).json(provider);
   } catch (error) {
@@ -95,24 +114,6 @@ export const getAllProviders = async (req, res) => {
   }
 };
 
-
-// export const approveProvider = async (req, res) => {
-//   try {
-//     const provider = await Provider.findByIdAndUpdate(
-//       req.params.id,
-//       {
-//         status: "approved",
-//         rejectionReason: "",
-//       },
-//       { new: true },
-//     );
-
-//     res.json(provider);
-//   } catch (error) {
-//     res.status(500).json({ message: error.message });
-//   }
-// };
-
 export const approveProvider = async (req, res) => {
   try {
     const provider = await Provider.findById(req.params.id);
@@ -132,6 +133,17 @@ export const approveProvider = async (req, res) => {
 
     await provider.save();
 
+//     try {
+//   await sendProviderApprovedEmail(provider);
+// } catch (error) {
+//   console.error(
+//     "Failed to send provider approval email:",
+//     error.message,
+//   );
+// }
+
+await NotificationService.providerApproved(provider);
+
     res.json(provider);
   } catch (error) {
     res.status(500).json({
@@ -139,34 +151,6 @@ export const approveProvider = async (req, res) => {
     });
   }
 };
-
-
-// export const rejectProvider = async (req, res) => {
-//   try {
-//     const { reason } = req.body;
-
-//     if (!reason || !reason.trim()) {
-//       return res.status(400).json({
-//         message: "Rejection reason is required.",
-//       });
-//     }
-
-//     const provider = await Provider.findByIdAndUpdate(
-//       req.params.id,
-//       {
-//         status: "rejected",
-//         rejectionReason: reason.trim(),
-//       },
-//       { new: true },
-//     );
-
-//     res.json(provider);
-//   } catch (error) {
-//     res.status(500).json({
-//       message: error.message,
-//     });
-//   }
-// };
 
 export const rejectProvider = async (req, res) => {
   try {
@@ -195,6 +179,22 @@ export const rejectProvider = async (req, res) => {
     });
 
     await provider.save();
+
+//     try {
+//   await sendProviderRejectedEmail(
+//     provider,
+//     reason.trim(),
+//   );
+// } catch (error) {
+//   console.error(
+//     "Failed to send provider rejection email:",
+//     error.message,
+//   );
+// }
+await NotificationService.providerRejected(
+  provider,
+  reason.trim(),
+);
 
     res.json(provider);
   } catch (error) {
@@ -333,6 +333,17 @@ export const submitProviderForReview = async (req, res) => {
 });
 
     const updatedProvider = await provider.save();
+
+//     try {
+//   await sendProviderResubmittedEmail(updatedProvider);
+// } catch (error) {
+//   console.error(
+//     "Failed to send provider resubmission email:",
+//     error.message,
+//   );
+// }
+
+await NotificationService.providerResubmitted(updatedProvider);
 
     res.status(200).json(updatedProvider);
   } catch (error) {

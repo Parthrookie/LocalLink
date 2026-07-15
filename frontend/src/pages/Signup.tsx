@@ -53,6 +53,8 @@ export function Signup() {
       showSuccess("Signup successful");
 
       navigate("/profile");
+
+      window.location.reload();
     } catch (error: any) {
       showError(error.message);
     }

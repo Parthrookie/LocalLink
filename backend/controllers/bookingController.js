@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Booking from "../models/Booking.js";
 import Provider from "../models/Provider.js";
+import NotificationService from "../services/notificationService.js";
 
 // ==========================================
 // CUSTOMER CONTROLLERS
@@ -10,8 +11,17 @@ import Provider from "../models/Provider.js";
 // @route   POST /api/bookings
 // @access  Private (Customer)
 export const createBooking = async (req, res) => {
+ 
+
   try {
-    const { providerId, phone, bookingDate, address, serviceName, description } = req.body;
+    const {
+      providerId,
+      phone,
+      bookingDate,
+      address,
+      serviceName,
+      description,
+    } = req.body;
 
     if (!providerId || !mongoose.Types.ObjectId.isValid(providerId)) {
       return res.status(400).json({
@@ -32,6 +42,14 @@ export const createBooking = async (req, res) => {
       });
     }
 
+    // Prevent providers from booking their own service
+if (providerExists.createdBy.toString() === req.user._id.toString()) {
+  return res.status(400).json({
+    success: false,
+    message: "You cannot book your own service.",
+  });
+}
+
     const booking = await Booking.create({
       customer: req.user._id,
       provider: providerId,
@@ -43,7 +61,18 @@ export const createBooking = async (req, res) => {
       status: "Pending",
     });
 
-    await booking.populate("provider", "name category");
+    await booking.populate([
+      {
+        path: "customer",
+        select: "name email",
+      },
+      {
+        path: "provider",
+        select: "name email category createdBy",
+      },
+    ]);
+
+    await NotificationService.bookingRequested(booking);
 
     res.status(201).json({
       success: true,
@@ -85,17 +114,23 @@ export const getMyBookings = async (req, res) => {
 export const cancelBooking = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(400).json({ success: false, message: "Invalid booking ID." });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid booking ID." });
     }
 
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
-      return res.status(404).json({ success: false, message: "Booking not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
     if (booking.customer.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ success: false, message: "Not authorized" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Not authorized" });
     }
 
     if (booking.status !== "Pending") {
@@ -106,8 +141,21 @@ export const cancelBooking = async (req, res) => {
     }
 
     booking.status = "Cancelled";
+
     await booking.save();
 
+    await booking.populate([
+      {
+        path: "customer",
+        select: "name email",
+      },
+      {
+        path: "provider",
+        select: "name email createdBy",
+      },
+    ]);
+
+    await NotificationService.bookingCancelled(booking);
     res.json({
       success: true,
       message: "Booking cancelled successfully",
@@ -163,7 +211,9 @@ export const getProviderBookings = async (req, res) => {
 export const acceptBooking = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(400).json({ success: false, message: "Invalid booking ID." });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid booking ID." });
     }
 
     const providerProfile = await Provider.findOne({ createdBy: req.user._id });
@@ -177,7 +227,9 @@ export const acceptBooking = async (req, res) => {
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
-      return res.status(404).json({ success: false, message: "Booking not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
     // Ownership check — without this, any logged-in provider could accept/reject
@@ -197,7 +249,21 @@ export const acceptBooking = async (req, res) => {
     }
 
     booking.status = "Accepted";
+
     await booking.save();
+
+    await booking.populate([
+      {
+        path: "customer",
+        select: "name email",
+      },
+      {
+        path: "provider",
+        select: "name email",
+      },
+    ]);
+
+    await NotificationService.bookingAccepted(booking);
 
     res.json({
       success: true,
@@ -217,7 +283,9 @@ export const acceptBooking = async (req, res) => {
 export const rejectBooking = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(400).json({ success: false, message: "Invalid booking ID." });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid booking ID." });
     }
 
     const providerProfile = await Provider.findOne({ createdBy: req.user._id });
@@ -231,7 +299,9 @@ export const rejectBooking = async (req, res) => {
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
-      return res.status(404).json({ success: false, message: "Booking not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
     if (booking.provider.toString() !== providerProfile._id.toString()) {
@@ -249,7 +319,21 @@ export const rejectBooking = async (req, res) => {
     }
 
     booking.status = "Rejected";
+
     await booking.save();
+
+    await booking.populate([
+      {
+        path: "customer",
+        select: "name email",
+      },
+      {
+        path: "provider",
+        select: "name email",
+      },
+    ]);
+
+    await NotificationService.bookingRejected(booking);
 
     res.json({
       success: true,

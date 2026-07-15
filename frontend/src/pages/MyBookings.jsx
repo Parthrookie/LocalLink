@@ -13,7 +13,7 @@ function MyBookings() {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/bookings/my",
+        "http://localhost:5173/api/bookings/my",
         {
           headers: {
             Authorization: `Bearer ${token}`,
