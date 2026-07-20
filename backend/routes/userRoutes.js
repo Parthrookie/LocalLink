@@ -5,9 +5,11 @@ import {
   loginUser,
   
   getUserProfile,
+  updateUserProfile,
 } from "../controllers/userController.js";
 
 import { protectUser } from "../middleware/userAuthMiddleware.js";
+import upload from "../config/multer.js";
 
 const router = express.Router();
 
@@ -21,6 +23,13 @@ router.get(
   "/profile",
   protectUser,
   getUserProfile
+);
+
+router.put(
+  "/profile",
+  protectUser,
+  upload.fields([{ name: "avatar", maxCount: 1 }]),
+  updateUserProfile
 );
 
 export default router;

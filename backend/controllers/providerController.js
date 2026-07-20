@@ -271,6 +271,8 @@ export const updateProvider = async (req, res) => {
 
     provider.description = req.body.description ?? provider.description;
 
+    provider.businessHours = req.body.businessHours ?? provider.businessHours;
+
     provider.skills = req.body.skills ?? provider.skills;
 
     // Update profile photo

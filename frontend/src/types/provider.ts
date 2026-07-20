@@ -14,4 +14,8 @@ export interface Provider {
   profilePhoto?: string;
   shopPhotos?: string[];
   createdBy: string;
+  isVerified?: boolean;
+  completedBookings?: number;
+  isAvailableToday?: boolean;
+  workingHours?: string;
 }

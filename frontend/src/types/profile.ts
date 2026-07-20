@@ -1,7 +1,14 @@
 export interface User {
+  _id?: string;
   name: string;
   email: string;
+  role?: "user" | "admin";
   createdAt?: string;
+  phone?: string;
+  bio?: string;
+  address?: string;
+  location?: string;
+  avatar?: string;
 }
 
 export interface Provider {
@@ -9,6 +16,14 @@ export interface Provider {
   name: string;
   status: "pending" | "approved" | "rejected";
   rejectionReason?: string;
+  category?: string;
+  location?: string;
+  phone?: string;
+  email?: string;
+  description?: string;
+  skills?: string[];
+  businessHours?: string;
+  profilePhoto?: string;
 }
 
 export interface Booking {

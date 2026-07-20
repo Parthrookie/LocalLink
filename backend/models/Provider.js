@@ -50,6 +50,11 @@ const providerSchema = new mongoose.Schema(
       default: "",
     },
 
+    businessHours: {
+      type: String,
+      default: "",
+    },
+
     rating: {
       type: Number,
       default: 0,

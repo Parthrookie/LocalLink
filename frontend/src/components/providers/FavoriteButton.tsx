@@ -4,9 +4,10 @@ import { providerStyles } from "../../styles/providerStyles";
 
 interface Props {
   providerId: string;
+  variant?: "default" | "icon";
 }
 
-export default function FavoriteButton({ providerId }: Props) {
+export default function FavoriteButton({ providerId, variant = "default" }: Props) {
   const [isFavorite, setIsFavorite] = useState(false);
   useEffect(() => {
     const checkFavorite = async () => {
@@ -76,6 +77,22 @@ export default function FavoriteButton({ providerId }: Props) {
       console.error(error);
     }
   };
+
+  if (variant === "icon") {
+    return (
+      <button
+        onClick={handleFavorite}
+        aria-label={isFavorite ? "Remove from favorites" : "Save Provider"}
+        className={providerStyles.favoriteButtonFloating}
+      >
+        <Heart
+          size={20}
+          className="text-blue-600"
+          fill={isFavorite ? "currentColor" : "none"}
+        />
+      </button>
+    );
+  }
 
   return (
     <button

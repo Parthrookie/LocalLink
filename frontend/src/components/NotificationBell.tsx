@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useNotification } from "../Context/NotificationContext";
+import { OPEN_NOTIFICATIONS_EVENT } from "../utils/notificationsBus";
 import {
   Bell,
   CalendarDays,
@@ -34,6 +35,15 @@ export default function NotificationBell() {
     document.addEventListener("mousedown", handleClickOutside);
 
     return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const handleExternalOpen = () => setOpen(true);
+
+    window.addEventListener(OPEN_NOTIFICATIONS_EVENT, handleExternalOpen);
+
+    return () =>
+      window.removeEventListener(OPEN_NOTIFICATIONS_EVENT, handleExternalOpen);
   }, []);
 
   const getNotificationIcon = (

@@ -11,9 +11,19 @@ export default function BookingForm({
   onClose,
 }: BookingFormProps) {
   const [customerPhone, setCustomerPhone] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const [bookingDate, setBookingDate] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [bookingLoading, setBookingLoading] = useState(false);
+
+  const isValidPhone = (value: string) => /^\d{10}$/.test(value);
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Digits only, max 10 characters - strips letters, spaces, and special characters
+    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
+    setCustomerPhone(digitsOnly);
+    if (phoneError) setPhoneError("");
+  };
 
   const handleBooking = async () => {
     if (!localStorage.getItem("userToken")) {
@@ -23,6 +33,11 @@ export default function BookingForm({
 
     if (!customerPhone.trim()) {
       showWarning("Please enter phone number");
+      return;
+    }
+
+    if (!isValidPhone(customerPhone)) {
+      setPhoneError("Please enter a valid 10-digit Indian mobile number.");
       return;
     }
 
@@ -50,7 +65,7 @@ export default function BookingForm({
           },
           body: JSON.stringify({
             providerId,
-            phone: customerPhone,        // Backend expects 'phone'
+            phone: `+91${customerPhone}`,        // Backend expects 'phone'
             bookingDate,                 // Backend expects 'bookingDate'
             address: customerAddress,    // Backend expects 'address'
             serviceName: "Service Booking", // Backend fallback or add service name state if needed
@@ -70,6 +85,7 @@ showSuccess(data.message);
 
       // Reset form fields
       setCustomerPhone("");
+      setPhoneError("");
       setBookingDate("");
       setCustomerAddress("");
 
@@ -92,13 +108,23 @@ showSuccess(data.message);
       {/* Phone input */}
       <div>
         <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wider">Phone Number</label>
-        <input
-          type="tel"
-          placeholder="Enter Phone Number"
-          value={customerPhone}
-          onChange={(e) => setCustomerPhone(e.target.value)}
-          className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
-        />
+        <div className="flex">
+          <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 bg-gray-100 text-gray-600 text-sm">
+            +91
+          </span>
+          <input
+            type="tel"
+            inputMode="numeric"
+            placeholder="Enter 10-digit mobile number"
+            value={customerPhone}
+            onChange={handlePhoneChange}
+            maxLength={10}
+            className="w-full border rounded-r-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+          />
+        </div>
+        {phoneError && (
+          <p className="text-red-600 text-xs mt-1">{phoneError}</p>
+        )}
       </div>
 
       {/* Date and Time input */}

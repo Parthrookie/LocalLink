@@ -2,13 +2,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { providerStyles } from "../styles/providerStyles";
 import ProviderHeader from "../components/providers/ProviderHeader";
-import ProviderInfoSection from "../components/providers/ProviderInfoSection";
-import ProviderContactCard from "../components/providers/ProviderContactCard";
+import ProviderTabs from "../components/providers/ProviderTabs";
 import type { Provider } from "../types/provider";
-import ProviderReviewsSection from "../components/providers/ProviderReviewsSection";
 import type { Review } from "../types/review";
-import AddReviewForm from "../components/providers/AddReviewForm";
-import FavoriteButton from "../components/providers/FavoriteButton";
 import BookingForm from "../components/providers/BookingForm";
 
 export default function ProviderDetails() {
@@ -60,50 +56,31 @@ export default function ProviderDetails() {
   return (
     <div className={providerStyles.page}>
       <div className={providerStyles.container}>
-        <div className={providerStyles.card}>
-          <ProviderHeader provider={provider} />
+        <ProviderHeader
+          provider={provider}
+          isOwnProvider={isOwnProvider}
+          onBookService={() => {
+            if (!isOwnProvider) {
+              setShowBookingForm(true);
+            }
+          }}
+        />
 
-          <div className="mt-4 mb-4 flex gap-3">
-            <FavoriteButton providerId={provider._id} />
-            <button
-              onClick={() => {
-                if (!isOwnProvider) {
-                  setShowBookingForm(true);
-                }
-              }}
-              disabled={isOwnProvider}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                isOwnProvider
-                  ? "bg-gray-400 text-white cursor-not-allowed"
-                  : "bg-green-600 text-white hover:bg-green-700"
-              }`}
-            >
-              {isOwnProvider ? "Your Service" : "Book Service"}
-            </button>
-          </div>
-          {showBookingForm && (
+        {showBookingForm && (
+          <div className={providerStyles.card + " mt-6"}>
             <BookingForm
               providerId={provider._id}
               onClose={() => setShowBookingForm(false)}
             />
-          )}
-
-          <div className={providerStyles.content}>
-            <div className="lg:col-span-2">
-              <ProviderInfoSection provider={provider} />
-              {provider && (
-                <AddReviewForm
-                  providerId={provider._id}
-                  onReviewAdded={fetchReviews}
-                />
-              )}
-              <ProviderReviewsSection reviews={reviews} />
-            </div>
-
-            <div>
-              <ProviderContactCard provider={provider} />
-            </div>
           </div>
+        )}
+
+        <div className="mt-6">
+          <ProviderTabs
+            provider={provider}
+            reviews={reviews}
+            onReviewAdded={fetchReviews}
+          />
         </div>
       </div>
     </div>

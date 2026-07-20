@@ -1,16 +1,76 @@
 
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { User, Provider } from "../types/profile";
 import { profileStyles } from "../styles/profile";
 import UserInfoCard from "../components/profile/UserInfoCard";
+import ProfileHero from "../components/profile/ProfileHero";
+import ProfileInformationCard from "../components/profile/ProfileInformationCard";
+import QuickActionsCard from "../components/profile/QuickActionsCard";
+import RecentBookingsCard from "../components/profile/RecentBookingsCard";
+import PendingBookingsCard from "../components/profile/PendingBookingsCard";
+import EditProfileModal from "../components/profile/EditProfileModal";
+import { useMyBookings } from "../hooks/useMyBookings";
 import { showSuccess, showError } from "../utils/toast";
 
 export function Profile() {
+  const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [provider, setProvider] = useState<Provider | null>(null);
   const [isResubmitting, setIsResubmitting] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAvatarUploading, setIsAvatarUploading] = useState(false);
+
+  const handleLogout = () => {
+    localStorage.removeItem("userToken");
+    localStorage.removeItem("userInfo");
+    navigate("/");
+    window.location.reload();
+  };
+
+  const handleAvatarSelected = async (file: File) => {
+    setIsAvatarUploading(true);
+
+    try {
+      const form = new FormData();
+      form.append("avatar", file);
+
+      const response = await fetch(
+        "http://localhost:5000/api/users/profile",
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("userToken")}`,
+          },
+          body: form,
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to update photo");
+      }
+
+      setUser(data);
+      showSuccess("Profile photo updated");
+    } catch (error: any) {
+      showError(error.message || "Failed to update photo");
+    } finally {
+      setIsAvatarUploading(false);
+    }
+  };
+
+  const handleProfileSaved = (
+    updatedUser: User,
+    updatedProvider: Provider | null,
+  ) => {
+    setUser(updatedUser);
+    if (updatedProvider) {
+      setProvider(updatedProvider);
+    }
+  };
 
   const fetchProvider = async () => {
     try {
@@ -58,6 +118,9 @@ export function Profile() {
     fetchProfile();
   }, []);
 
+  const { bookings, loading: bookingsLoading, error: bookingsError } =
+    useMyBookings();
+
   const handleResubmit = async () => {
     try {
       setIsResubmitting(true);
@@ -89,16 +152,47 @@ export function Profile() {
   };
 
   return (
-    <div className={profileStyles.page}>
-      <h1 className="text-3xl font-bold text-blue-700">My Profile</h1>
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <div className={profileStyles.page}>
+        {user && (
+          <ProfileHero
+            user={user}
+            provider={provider}
+            onEditProfile={() => setIsEditModalOpen(true)}
+            onAvatarSelected={handleAvatarSelected}
+            onLogout={handleLogout}
+            avatarUploading={isAvatarUploading}
+          />
+        )}
 
-      <p className="text-gray-500 mt-1">
-        Manage your account and bookings
-      </p>
+        {user ? (
+          <div className="space-y-6 mt-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+              <div className="lg:col-span-3">
+                <ProfileInformationCard
+                  user={user}
+                  onEdit={() => setIsEditModalOpen(true)}
+                />
+              </div>
+              <div className="lg:col-span-2">
+                <QuickActionsCard />
+              </div>
+            </div>
 
-      {user ? (
-        <div className="space-y-3">
-          <UserInfoCard user={user} />
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <RecentBookingsCard
+                bookings={bookings}
+                loading={bookingsLoading}
+                error={bookingsError}
+              />
+              <PendingBookingsCard
+                bookings={bookings}
+                loading={bookingsLoading}
+                error={bookingsError}
+              />
+            </div>
+
+            <UserInfoCard user={user} />
 
           {provider && (
             <div className={profileStyles.section}>
@@ -163,51 +257,20 @@ export function Profile() {
               </div>
             </div>
           )}
-
-          <div className={profileStyles.section}>
-            <h2 className="text-xl font-semibold mb-4">
-              Quick Actions
-            </h2>
-
-            <div className={profileStyles.actionContainer}>
-              <Link
-                to="/my-bookings"
-                className="bg-blue-600 text-white px-4 py-2 rounded flex items-center justify-between shadow hover:bg-blue-700 transition"
-              >
-                <span>📅 My Bookings</span>
-                <span>→</span>
-              </Link>
-
-              <Link
-                to="/booking-history"
-                className={profileStyles.actionCard}
-              >
-                <span>📖 My Booking History</span>
-                <span>→</span>
-              </Link>
-
-              {provider && (
-                <Link
-                  to="/provider-requests"
-                  className={profileStyles.actionCard}
-                >
-                  <span>📋 Provider Requests</span>
-                  <span>→</span>
-                </Link>
-              )}
-
-              <Link
-                to="/edit-provider"
-                className={profileStyles.actionCard}
-              >
-                <span>✏️ Edit Provider Details</span>
-                <span>→</span>
-              </Link>
-            </div>
           </div>
-        </div>
-      ) : (
-        <p>Loading...</p>
+        ) : (
+          <p className="mt-6">Loading...</p>
+        )}
+      </div>
+
+      {user && (
+        <EditProfileModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          user={user}
+          provider={provider}
+          onSaved={handleProfileSaved}
+        />
       )}
     </div>
   );
