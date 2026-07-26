@@ -6,6 +6,7 @@ import { ProviderRegistration } from "./pages/ProviderRegistration";
 import { AdminDashboard } from "./pages/AdminDashboard";
 import { Signup } from "./pages/Signup";
 import { Login } from "./pages/Login";
+import { ProviderLogin } from "./pages/ProviderLogin";
 import { Profile } from "./pages/Profile";
 import UserProtectedRoute from "./components/UserProtectedRoute";
 import GuestRoute from "./pages/GuestRoute";
@@ -13,8 +14,8 @@ import ProviderDetails from "./pages/ProviderDetails";
 import MyFavorites from "./pages/MyFavorites";
 import EditProvider from "./pages/EditProvider";
 import BookingHistory from "./pages/BookingHistory";
-import ProviderRequests from "./pages/ProviderRequests";
-import MyBookings from "./pages/MyBookings"; // Added this import
+import ProviderDashboard from "./pages/ProviderDashboard";
+import MyBookings from "./pages/MyBookings";
 
 export default function App() {
   return (
@@ -37,13 +38,11 @@ export default function App() {
           />
 
           {/* Provider Registration */}
+          {/* Public, standalone signup (creates its own account with
+              email/password) — no longer requires an existing User login. */}
           <Route
             path="/register"
-            element={
-              <UserProtectedRoute>
-                <ProviderRegistration />
-              </UserProtectedRoute>
-            }
+            element={<ProviderRegistration />}
           />
 
           {/* Admin Dashboard (No Login Required) */}
@@ -60,6 +59,12 @@ export default function App() {
                 <Login />
               </GuestRoute>
             }
+          />
+
+          {/* Provider Login */}
+          <Route
+            path="/provider-login"
+            element={<ProviderLogin />}
           />
 
           {/* User Signup */}
@@ -118,10 +123,10 @@ export default function App() {
             element={<MyBookings />}
           />
 
-          {/* Provider Requests */}
+          {/* Provider Dashboard */}
           <Route
             path="/provider-requests"
-            element={<ProviderRequests />}
+            element={<ProviderDashboard />}
           />
         </Routes>
       </div>

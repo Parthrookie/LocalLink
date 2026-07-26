@@ -1,21 +1,33 @@
-import { ListFilter, LogOut, Shield, User, UserPlus,Heart } from "lucide-react";
+import { ListFilter, LogOut, Shield, User, Heart, LayoutDashboard } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import NotificationBell from "../components/NotificationBell";
-export function Navigation() {
-  // Navigation for User Sign-UP and log-In
 
+export function Navigation() {
   const location = useLocation();
   const isActive = (path: string) => location.pathname === path;
   const navigate = useNavigate();
-  const logout = () => {
+
+  // 🔧 NEW: Provider is a fully separate account type now, with its own
+  // token/info in localStorage. The nav needs to check both to know who's
+  // actually logged in — previously it only ever checked userInfo, so a
+  // logged-in provider looked identical to a logged-out visitor here.
+  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
+  const providerInfo = JSON.parse(localStorage.getItem("providerInfo") || "null");
+  const isLoggedIn = Boolean(userInfo) || Boolean(providerInfo);
+
+  const logoutUser = () => {
     localStorage.removeItem("userToken");
     localStorage.removeItem("userInfo");
     navigate("/");
     window.location.reload();
   };
-  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
 
- 
+  const logoutProvider = () => {
+    localStorage.removeItem("providerToken");
+    localStorage.removeItem("providerInfo");
+    navigate("/");
+    window.location.reload();
+  };
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
@@ -29,19 +41,18 @@ export function Navigation() {
           </div>
 
           <div className="flex space-x-4">
-            {!userInfo ? (
+            {/* 🔧 FIX: only show "Get Started" when NEITHER account type is
+                logged in (was previously only checking userInfo). */}
+            {!isLoggedIn && (
               <Link
                 to="/login"
                 className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Get Started
               </Link>
-            ) : (
-              <>
-             
-              </>
             )}
 
+            {/* ===== Customer-only nav items ===== */}
             {userInfo && (
               <Link
                 to="/services"
@@ -58,19 +69,6 @@ export function Navigation() {
 
             {userInfo && (
               <Link
-                to="/register"
-                className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
-                  isActive("/register")
-                    ? "bg-blue-100 text-blue-700"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`}
-              >
-                <UserPlus className="h-5 w-5" />
-                <span>Register</span>
-              </Link>
-            )}
-            {userInfo && (
-              <Link
                 to="/favorites"
                 className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
                   isActive("/favorites")
@@ -78,39 +76,27 @@ export function Navigation() {
                     : "text-gray-700 hover:bg-gray-100"
                 }`}
               >
-                 <Heart className="h-5 w-5" />
-                <span>Favorites</span> 
+                <Heart className="h-5 w-5" />
+                <span>Favorites</span>
               </Link>
             )}
 
-             {/* {userInfo &&(  <Link
-                  to="/profile"
-                  className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
-                    isActive("/profile")
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
-                >
-                  <User className="h-5 w-5" />
-                  <span>Profile</span>
-                </Link>)} */}
-                {userInfo && <NotificationBell />}
+            {userInfo && <NotificationBell />}
 
-{userInfo && (
-  <Link
-    to="/profile"
-    className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
-      isActive("/profile")
-        ? "bg-blue-100 text-blue-700"
-        : "text-gray-700 hover:bg-gray-100"
-    }`}
-  >
-    <User className="h-5 w-5" />
-    <span>Profile</span>
-  </Link>
-)}
+            {userInfo && (
+              <Link
+                to="/profile"
+                className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
+                  isActive("/profile")
+                    ? "bg-blue-100 text-blue-700"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                <User className="h-5 w-5" />
+                <span>Profile</span>
+              </Link>
+            )}
 
-                
             {userInfo?.role === "admin" && (
               <Link
                 to="/admin"
@@ -125,13 +111,40 @@ export function Navigation() {
               </Link>
             )}
 
-            {userInfo && (<button
-                  onClick={logout}
-                  className="flex items-center space-x-1 px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
-                >
-                  <LogOut className="h-5 w-5" />
-                  <span>Logout</span>
-                </button>)}
+            {userInfo && (
+              <button
+                onClick={logoutUser}
+                className="flex items-center space-x-1 px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
+              >
+                <LogOut className="h-5 w-5" />
+                <span>Logout</span>
+              </button>
+            )}
+
+            {/* ===== Provider-only nav items ===== */}
+            {providerInfo && (
+              <Link
+                to="/provider-requests"
+                className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
+                  isActive("/provider-requests")
+                    ? "bg-blue-100 text-blue-700"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                <LayoutDashboard className="h-5 w-5" />
+                <span>Dashboard</span>
+              </Link>
+            )}
+
+            {providerInfo && (
+              <button
+                onClick={logoutProvider}
+                className="flex items-center space-x-1 px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
+              >
+                <LogOut className="h-5 w-5" />
+                <span>Logout</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

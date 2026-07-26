@@ -1,89 +1,75 @@
 import express from "express";
 import {
-  registerProvider,
   getProviders,
+  getAllProviders,
   getProviderById,
   getMyProvider,
   updateProvider,
   submitProviderForReview,
 } from "../controllers/providerController.js";
 
-import { protectUser } from "../middleware/userAuthMiddleware.js";
+import {
+  signupProvider,
+  loginProvider,
+  getProviderProfile,
+} from "../controllers/providerAuthController.js";
+
+import { protectProvider } from "../middleware/providerAuthMiddleware.js";
 import upload from "../config/multer.js";
 
-import transporter from "../config/mailer.js";
 const router = express.Router();
 
-router.get("/test-email", async (req, res) => {
-  try {
-    const info = await transporter.sendMail({
-      from: `"LocalLink" <${process.env.EMAIL_USER}>`,
-      to: process.env.EMAIL_USER,
-      subject: "LocalLink Email Test",
-      text: "Congratulations! Nodemailer is working successfully.",
-    });
+// ==========================================
+// PROVIDER AUTH (public — no login required)
+// ==========================================
 
-    res.json({
-      success: true,
-      message: "Email sent successfully!",
-      messageId: info.messageId,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// Only logged-in users can register as providers
-
+// 🔧 NEW: Provider signup replaces the old POST "/" (registerProvider), since
+// creating a provider account now IS the signup step — no existing User login
+// required beforehand.
 router.post(
-  "/",
-  protectUser,
+  "/signup",
   upload.fields([
-    {
-      name: "profilePhoto",
-      maxCount: 1,
-    },
-    {
-      name: "shopPhotos",
-      maxCount: 5,
-    },
+    { name: "profilePhoto", maxCount: 1 },
+    { name: "shopPhotos", maxCount: 5 },
   ]),
-  registerProvider,
+  signupProvider,
 );
+
+router.post("/login", loginProvider);
+
+// ==========================================
+// PUBLIC PROVIDER BROWSING
+// ==========================================
 
 // Anyone can view approved providers
 router.get("/", getProviders);
 
-router.get("/my-provider", protectUser, getMyProvider);
+// Admin/internal use — consider protecting this with protectAdmin if it isn't already
+router.get("/all", getAllProviders);
+
+// ==========================================
+// PROVIDER-ONLY ROUTES (require provider login)
+// ==========================================
+
+router.get("/my-provider", protectProvider, getMyProvider);
+router.get("/me", protectProvider, getProviderProfile);
 
 router.put(
   "/my-provider/resubmit",
-  protectUser,
+  protectProvider,
   submitProviderForReview,
 );
 
-
-//Return provider by ID
-
+// Return provider by ID (public — for customers viewing a provider's page)
 router.get("/:id", getProviderById);
 
-//Update Provider
-
+// Update provider profile
 router.put(
   "/:id",
-  protectUser,
+  protectProvider,
   upload.fields([
-    {
-      name: "profilePhoto",
-      maxCount: 1,
-    },
-    {
-      name: "shopPhotos",
-      maxCount: 5,
-    },
+    { name: "profilePhoto", maxCount: 1 },
+    { name: "shopPhoto", maxCount: 1 },
   ]),
   updateProvider,
 );

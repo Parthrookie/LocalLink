@@ -34,7 +34,10 @@ export default function ProviderRequests() {
   const [actioningId, setActioningId] = useState<string | null>(null);
   const isMounted = useRef(true);
 
-  const getToken = () => localStorage.getItem("userToken");
+  // 🔧 FIX: this page is only ever loaded by a logged-in Provider account now,
+  // which stores its token separately from customers under "providerToken"
+  // (not "userToken" — that's the Customer/User account's token).
+  const getToken = () => localStorage.getItem("providerToken");
 
   useEffect(() => {
     const fetchMyProvider = async () => {
@@ -57,10 +60,6 @@ export default function ProviderRequests() {
     fetchMyProvider();
   }, []);
 
-  // 🔧 FIX: the old fetch hit /api/bookings/provider/:providerId with no auth header
-  // and no route on the backend actually matching that shape — the backend route is
-  // GET /api/bookings/provider (no ID in the URL; it derives the provider from the
-  // logged-in user's token). Also added auth header, which was missing entirely.
   const fetchBookings = async (isBackgroundRefresh = false) => {
     try {
       const response = await fetch(`${API_URL}/bookings/provider`, {
@@ -89,7 +88,6 @@ export default function ProviderRequests() {
     isMounted.current = true;
     fetchBookings(false);
 
-    // Poll so new requests appear without a manual page refresh.
     const interval = setInterval(() => {
       fetchBookings(true);
     }, POLL_INTERVAL_MS);
@@ -100,9 +98,6 @@ export default function ProviderRequests() {
     };
   }, [provider?._id]);
 
-  // 🔧 FIX: backend route is PATCH /api/bookings/:id/accept, not PUT /:id/approve.
-  // Also added the missing Authorization header — every provider-side booking route
-  // requires it now, including ownership checks server-side.
   const approveBooking = async (id: string) => {
     if (actioningId) return;
     setActioningId(id);

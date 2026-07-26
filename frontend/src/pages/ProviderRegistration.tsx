@@ -1,17 +1,23 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { UserPlus, CheckCircle } from "lucide-react";
 import { showSuccess, showError, showWarning } from "../utils/toast";
 import { useLightboxContext } from "../components/lightbox/LightboxProvider";
 import { toLightboxImages } from "../utils/lightbox";
 
-
 export function ProviderRegistration() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     serviceCategory: "",
     location: "",
     phone: "",
     email: "",
+    // 🔧 NEW: password fields — providers now create a standalone account
+    // with their own credentials, same as the User signup flow.
+    password: "",
+    confirmPassword: "",
     experience: "",
     skills: "",
     description: "",
@@ -25,8 +31,8 @@ export function ProviderRegistration() {
   const [otpSent, setOtpSent] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
   const [loadingOtp, setLoadingOtp] = useState(false);
-const { openLightbox } = useLightboxContext();
-const [isSubmitting, setIsSubmitting] = useState(false);
+  const { openLightbox } = useLightboxContext();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -39,140 +45,92 @@ const [isSubmitting, setIsSubmitting] = useState(false);
     });
   };
 
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   if (!emailVerified) {
-  //     showWarning("Please verify your email first.");
-  //     return;
-  //   }
-
-  //   try {
-  //     const token = localStorage.getItem("userToken");
-
-  //     const providerData = new FormData();
-
-  //     providerData.append("name", formData.name);
-  //     providerData.append("category", formData.serviceCategory);
-  //     providerData.append("location", formData.location);
-  //     providerData.append("phone", formData.phone);
-  //     providerData.append("email", formData.email);
-  //     providerData.append("experience", formData.experience);
-
-  //     providerData.append(
-  //       "skills",
-  //       JSON.stringify(
-  //         formData.skills
-  //           .split(",")
-  //           .map((skill) => skill.trim())
-  //           .filter((skill) => skill.length > 0)
-  //           .map(
-  //             (skill) =>
-  //               skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase(),
-  //           ),
-  //       ),
-  //     );
-
-  //     providerData.append("description", formData.description);
-
-  //     if (profilePhoto) {
-  //       providerData.append("profilePhoto", profilePhoto);
-  //     }
-
-  //     if (shopPhotos.length > 0) {
-  //       shopPhotos.forEach((photo) => {
-  //         providerData.append("shopPhotos", photo);
-  //       });
-  //     }
-  //     const response = await fetch("http://localhost:5000/api/providers", {
-  //       method: "POST",
-  //       headers: {
-  //         Authorization: `Bearer ${token}`,
-  //       },
-  //       body: providerData,
-  //     });
-
-  //     const data = await response.json();
-
-  //     console.log("Saved:", data);
-
-  //     setSubmitted(true);
-  //   } catch (error) {
-  //     console.error("Error:", error);
-  //     showError("Failed to register provider. Please try again.");
-  //   }
-  // };
-
-
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!emailVerified) {
-    showWarning("Please verify your email first.");
-    return;
-  }
-
-  setIsSubmitting(true);
-
-  try {
-    const token = localStorage.getItem("userToken");
-
-    const providerData = new FormData();
-
-    providerData.append("name", formData.name);
-    providerData.append("category", formData.serviceCategory);
-    providerData.append("location", formData.location);
-    providerData.append("phone", formData.phone);
-    providerData.append("email", formData.email);
-    providerData.append("experience", formData.experience);
-
-    providerData.append(
-      "skills",
-      JSON.stringify(
-        formData.skills
-          .split(",")
-          .map((skill) => skill.trim())
-          .filter((skill) => skill.length > 0)
-          .map(
-            (skill) =>
-              skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase(),
-          ),
-      ),
-    );
-
-    providerData.append("description", formData.description);
-
-    if (profilePhoto) {
-      providerData.append("profilePhoto", profilePhoto);
+    if (!emailVerified) {
+      showWarning("Please verify your email first.");
+      return;
     }
 
-    if (shopPhotos.length > 0) {
-      shopPhotos.forEach((photo) => {
-        providerData.append("shopPhotos", photo);
+    // 🔧 NEW: password validation, same pattern as the User signup page
+    if (formData.password.length < 6) {
+      showWarning("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      showWarning("Passwords do not match.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const providerData = new FormData();
+
+      providerData.append("name", formData.name);
+      providerData.append("category", formData.serviceCategory);
+      providerData.append("location", formData.location);
+      providerData.append("phone", formData.phone);
+      providerData.append("email", formData.email);
+      providerData.append("password", formData.password);
+      providerData.append("experience", formData.experience);
+
+      providerData.append(
+        "skills",
+        JSON.stringify(
+          formData.skills
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter((skill) => skill.length > 0)
+            .map(
+              (skill) =>
+                skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase(),
+            ),
+        ),
+      );
+
+      providerData.append("description", formData.description);
+
+      if (profilePhoto) {
+        providerData.append("profilePhoto", profilePhoto);
+      }
+
+      if (shopPhotos.length > 0) {
+        shopPhotos.forEach((photo) => {
+          providerData.append("shopPhotos", photo);
+        });
+      }
+
+      // 🔧 CHANGED: this is now a public signup endpoint (no Authorization
+      // header needed — there's no existing User account to authenticate as).
+      // The response includes a fresh provider token, which we store separately
+      // from the customer's userToken.
+      const response = await fetch("http://localhost:5000/api/providers/signup", {
+        method: "POST",
+        body: providerData,
       });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to register provider.");
+      }
+
+      // 🔧 NEW: store the provider's own token/info, separate from userToken.
+      localStorage.setItem("providerToken", data.token);
+      localStorage.setItem("providerInfo", JSON.stringify(data.provider));
+
+      setSubmitted(true);
+    } catch (error: any) {
+      console.error("Error:", error);
+      showError(error.message || "Failed to register provider. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
+  };
 
-    const response = await fetch("http://localhost:5000/api/providers", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: providerData,
-    });
-
-    const data = await response.json();
-
-    console.log("Saved:", data);
-
-    setSubmitted(true);
-  } catch (error) {
-    console.error("Error:", error);
-    showError("Failed to register provider. Please try again.");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
- 
- 
   const handleReset = () => {
     setFormData({
       name: "",
@@ -180,6 +138,8 @@ const [isSubmitting, setIsSubmitting] = useState(false);
       location: "",
       phone: "",
       email: "",
+      password: "",
+      confirmPassword: "",
       experience: "",
       skills: "",
       description: "",
@@ -262,14 +222,23 @@ const [isSubmitting, setIsSubmitting] = useState(false);
             </h2>
             <p className="text-gray-600 mb-6">
               Thank you for registering as a service provider. Your application
-              is now pending admin approval.
+              is now pending admin approval. You're logged in, but you'll need
+              approval before your profile is visible to customers.
             </p>
-            <button
-              onClick={handleReset}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Submit Another Registration
-            </button>
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => navigate("/provider-requests")}
+                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Go to Provider Dashboard
+              </button>
+              <button
+                onClick={handleReset}
+                className="text-gray-600 px-6 py-2 rounded-lg hover:bg-gray-100 transition-colors"
+              >
+                Submit Another Registration
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -277,15 +246,15 @@ const [isSubmitting, setIsSubmitting] = useState(false);
   }
 
   const handleOpenShopGallery = (
-  startIndex: number,
-  triggerElement: HTMLElement,
-) => {
-  openLightbox(
-    toLightboxImages(shopPreviews, "Shop Preview"),
-    startIndex,
-    triggerElement,
-  );
-};
+    startIndex: number,
+    triggerElement: HTMLElement,
+  ) => {
+    openLightbox(
+      toLightboxImages(shopPreviews, "Shop Preview"),
+      startIndex,
+      triggerElement,
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -446,6 +415,48 @@ const [isSubmitting, setIsSubmitting] = useState(false);
                 </div>
               </div>
             )}
+
+            {/* 🔧 NEW: password fields, only meaningful once email is verified
+                (matches the flow: verify identity first, then set credentials) */}
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-semibold text-gray-700 mb-2"
+              >
+                Password *
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                minLength={6}
+                value={formData.password}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                placeholder="At least 6 characters"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="confirmPassword"
+                className="block text-sm font-semibold text-gray-700 mb-2"
+              >
+                Confirm Password *
+              </label>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                required
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                placeholder="Re-enter your password"
+              />
+            </div>
+
             <label
               htmlFor="profilePhoto"
               className="block text-sm font-semibold text-gray-700 mb-2"
@@ -494,15 +505,15 @@ const [isSubmitting, setIsSubmitting] = useState(false);
             {shopPreviews.length > 0 && (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                 {shopPreviews.map((preview, index) => (
-                 <img
-  key={index}
-  src={preview}
-  alt={`Shop Preview ${index + 1}`}
-  onClick={(e) => {
-    handleOpenShopGallery(index, e.currentTarget);
-  }}
-  className="w-full h-32 object-cover rounded-lg border cursor-pointer transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-/>
+                  <img
+                    key={index}
+                    src={preview}
+                    alt={`Shop Preview ${index + 1}`}
+                    onClick={(e) => {
+                      handleOpenShopGallery(index, e.currentTarget);
+                    }}
+                    className="w-full h-32 object-cover rounded-lg border cursor-pointer transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                  />
                 ))}
               </div>
             )}
@@ -560,36 +571,36 @@ const [isSubmitting, setIsSubmitting] = useState(false);
 
             <div className="flex gap-4 pt-4">
               <button
-  type="submit"
-  disabled={!emailVerified || isSubmitting}
-  className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
->
-  {isSubmitting && (
-    <svg
-      className="h-5 w-5 animate-spin"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <circle
-        className="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="4"
-      />
-      <path
-        className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-      />
-    </svg>
-  )}
+                type="submit"
+                disabled={!emailVerified || isSubmitting}
+                className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+              >
+                {isSubmitting && (
+                  <svg
+                    className="h-5 w-5 animate-spin"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    />
+                  </svg>
+                )}
 
-  {isSubmitting ? "Submitting..." : "Submit Registration"}
-</button>
+                {isSubmitting ? "Submitting..." : "Submit Registration"}
+              </button>
               <button
                 type="button"
                 onClick={handleReset}

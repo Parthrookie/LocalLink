@@ -1,27 +1,17 @@
 import mongoose from "mongoose";
 import Booking from "../models/Booking.js";
 import Provider from "../models/Provider.js";
-import NotificationService from "../services/notificationService.js";
 
 // ==========================================
-// CUSTOMER CONTROLLERS
+// CUSTOMER CONTROLLERS (still use protectUser / req.user)
 // ==========================================
 
 // @desc    Create a new booking
 // @route   POST /api/bookings
 // @access  Private (Customer)
 export const createBooking = async (req, res) => {
- 
-
   try {
-    const {
-      providerId,
-      phone,
-      bookingDate,
-      address,
-      serviceName,
-      description,
-    } = req.body;
+    const { providerId, phone, bookingDate, address, serviceName, description } = req.body;
 
     if (!providerId || !mongoose.Types.ObjectId.isValid(providerId)) {
       return res.status(400).json({
@@ -30,10 +20,6 @@ export const createBooking = async (req, res) => {
       });
     }
 
-    // booking.provider refs the Provider model directly now, so providerId should be
-    // the Provider profile's own _id (not the underlying User _id). Confirm the profile
-    // actually exists before creating the booking, so we don't silently create orphaned
-    // bookings that will never show up on any provider's dashboard.
     const providerExists = await Provider.findById(providerId);
     if (!providerExists) {
       return res.status(404).json({
@@ -41,14 +27,6 @@ export const createBooking = async (req, res) => {
         message: "Provider not found.",
       });
     }
-
-    // Prevent providers from booking their own service
-if (providerExists.createdBy.toString() === req.user._id.toString()) {
-  return res.status(400).json({
-    success: false,
-    message: "You cannot book your own service.",
-  });
-}
 
     const booking = await Booking.create({
       customer: req.user._id,
@@ -61,18 +39,7 @@ if (providerExists.createdBy.toString() === req.user._id.toString()) {
       status: "Pending",
     });
 
-    await booking.populate([
-      {
-        path: "customer",
-        select: "name email",
-      },
-      {
-        path: "provider",
-        select: "name email category createdBy",
-      },
-    ]);
-
-    await NotificationService.bookingRequested(booking);
+    await booking.populate("provider", "name category");
 
     res.status(201).json({
       success: true,
@@ -114,23 +81,17 @@ export const getMyBookings = async (req, res) => {
 export const cancelBooking = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid booking ID." });
+      return res.status(400).json({ success: false, message: "Invalid booking ID." });
     }
 
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Booking not found" });
+      return res.status(404).json({ success: false, message: "Booking not found" });
     }
 
     if (booking.customer.toString() !== req.user._id.toString()) {
-      return res
-        .status(403)
-        .json({ success: false, message: "Not authorized" });
+      return res.status(403).json({ success: false, message: "Not authorized" });
     }
 
     if (booking.status !== "Pending") {
@@ -141,21 +102,8 @@ export const cancelBooking = async (req, res) => {
     }
 
     booking.status = "Cancelled";
-
     await booking.save();
 
-    await booking.populate([
-      {
-        path: "customer",
-        select: "name email",
-      },
-      {
-        path: "provider",
-        select: "name email createdBy",
-      },
-    ]);
-
-    await NotificationService.bookingCancelled(booking);
     res.json({
       success: true,
       message: "Booking cancelled successfully",
@@ -170,7 +118,7 @@ export const cancelBooking = async (req, res) => {
 };
 
 // ==========================================
-// PROVIDER CONTROLLERS
+// PROVIDER CONTROLLERS (now use protectProvider / req.provider)
 // ==========================================
 
 // @desc    Get all bookings for the logged-in provider
@@ -178,18 +126,9 @@ export const cancelBooking = async (req, res) => {
 // @access  Private (Provider)
 export const getProviderBookings = async (req, res) => {
   try {
-    // Find the Provider profile that belongs to this logged-in user.
-    // This is the field that broke things last time: it's "createdBy", not "user".
-    const providerProfile = await Provider.findOne({ createdBy: req.user._id });
-
-    if (!providerProfile) {
-      return res.status(404).json({
-        success: false,
-        message: "No provider profile found for this account.",
-      });
-    }
-
-    const bookings = await Booking.find({ provider: providerProfile._id })
+    // 🔧 FIX: req.provider IS the provider's own profile now (set by
+    // protectProvider) — no more looking up a Provider via createdBy.
+    const bookings = await Booking.find({ provider: req.provider._id })
       .populate("customer", "name email")
       .sort({ createdAt: -1 });
 
@@ -211,30 +150,16 @@ export const getProviderBookings = async (req, res) => {
 export const acceptBooking = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid booking ID." });
-    }
-
-    const providerProfile = await Provider.findOne({ createdBy: req.user._id });
-    if (!providerProfile) {
-      return res.status(404).json({
-        success: false,
-        message: "No provider profile found for this account.",
-      });
+      return res.status(400).json({ success: false, message: "Invalid booking ID." });
     }
 
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Booking not found" });
+      return res.status(404).json({ success: false, message: "Booking not found" });
     }
 
-    // Ownership check — without this, any logged-in provider could accept/reject
-    // any booking by guessing an ID, not just the ones assigned to them.
-    if (booking.provider.toString() !== providerProfile._id.toString()) {
+    if (booking.provider.toString() !== req.provider._id.toString()) {
       return res.status(403).json({
         success: false,
         message: "This booking does not belong to your provider profile.",
@@ -249,21 +174,7 @@ export const acceptBooking = async (req, res) => {
     }
 
     booking.status = "Accepted";
-
     await booking.save();
-
-    await booking.populate([
-      {
-        path: "customer",
-        select: "name email",
-      },
-      {
-        path: "provider",
-        select: "name email",
-      },
-    ]);
-
-    await NotificationService.bookingAccepted(booking);
 
     res.json({
       success: true,
@@ -283,28 +194,16 @@ export const acceptBooking = async (req, res) => {
 export const rejectBooking = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid booking ID." });
-    }
-
-    const providerProfile = await Provider.findOne({ createdBy: req.user._id });
-    if (!providerProfile) {
-      return res.status(404).json({
-        success: false,
-        message: "No provider profile found for this account.",
-      });
+      return res.status(400).json({ success: false, message: "Invalid booking ID." });
     }
 
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Booking not found" });
+      return res.status(404).json({ success: false, message: "Booking not found" });
     }
 
-    if (booking.provider.toString() !== providerProfile._id.toString()) {
+    if (booking.provider.toString() !== req.provider._id.toString()) {
       return res.status(403).json({
         success: false,
         message: "This booking does not belong to your provider profile.",
@@ -319,21 +218,7 @@ export const rejectBooking = async (req, res) => {
     }
 
     booking.status = "Rejected";
-
     await booking.save();
-
-    await booking.populate([
-      {
-        path: "customer",
-        select: "name email",
-      },
-      {
-        path: "provider",
-        select: "name email",
-      },
-    ]);
-
-    await NotificationService.bookingRejected(booking);
 
     res.json({
       success: true,
