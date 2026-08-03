@@ -557,7 +557,7 @@ export default function ProviderDashboard() {
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         provider={provider}
-        onSaved={(updated) => setProvider(updated)}
+        onSaved={(updated) => setProvider(provider ? { ...provider, ...updated } : null)}
       />
     </div>
   );

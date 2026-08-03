@@ -15,6 +15,7 @@ import MyFavorites from "./pages/MyFavorites";
 import EditProvider from "./pages/EditProvider";
 import BookingHistory from "./pages/BookingHistory";
 import ProviderDashboard from "./pages/ProviderDashboard";
+// @ts-ignore: importing a JS module without a declaration file
 import MyBookings from "./pages/MyBookings";
 
 export default function App() {

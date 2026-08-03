@@ -1,8 +1,20 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+interface Provider {
+  businessName: string;
+}
+
+interface Booking {
+  _id: string;
+  provider: Provider;
+  serviceName: string;
+  bookingDate: string;
+  status: string;
+}
+
 function MyBookings() {
-  const [bookings, setBookings] = useState([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
 
   useEffect(() => {
     fetchBookings();
