@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { showSuccess, showError } from "../utils/toast";
+import { useAuth } from "../Context/AuthContext";
 
 export function ProviderLogin() {
+  const { loginProvider } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -12,16 +14,19 @@ export function ProviderLogin() {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:5000/api/providers/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "http://localhost:5000/api/providers/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            password,
+          }),
         },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      });
+      );
 
       const data = await response.json();
 
@@ -31,13 +36,11 @@ export function ProviderLogin() {
 
       // 🔧 Providers get their own token key, kept entirely separate from
       // the customer's userToken — the two account types never overlap.
-      localStorage.setItem("providerToken", data.token);
-      localStorage.setItem("providerInfo", JSON.stringify(data.provider));
+      loginProvider(data.provider, data.token);
 
       showSuccess("Login successful");
 
       navigate("/provider-requests");
-      window.location.reload();
     } catch (error: any) {
       showError(error.message);
     }

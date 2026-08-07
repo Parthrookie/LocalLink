@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { showSuccess, showError, showWarning } from "../utils/toast";
+import { useAuth } from "../Context/AuthContext";
 
 export function Signup() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -46,15 +48,19 @@ export function Signup() {
         throw new Error(data.message);
       }
 
-      localStorage.setItem("userToken", data.token);
-
-      localStorage.setItem("userInfo", JSON.stringify(data));
+      login(
+        {
+          _id: data._id,
+          name: data.name,
+          email: data.email,
+          role: data.role,
+        },
+        data.token,
+      );
 
       showSuccess("Signup successful");
 
       navigate("/profile");
-
-      window.location.reload();
     } catch (error: any) {
       showError(error.message);
     }

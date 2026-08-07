@@ -3,6 +3,7 @@ import type { Provider } from "../types/profile";
 import { profileStyles } from "../styles/profile";
 import ProviderInfoCard from "../components/profile/ProviderInfoCard";
 import { showSuccess, showError } from "../utils/toast";
+import { useAuth } from "../Context/AuthContext";
 
 // 🔧 Local interface matching what the backend actually returns for a populated booking.
 // Your old Booking type expected flat customerName/customerEmail/customerPhone fields,
@@ -29,7 +30,8 @@ const API_URL = "http://localhost:5000/api";
 const POLL_INTERVAL_MS = 5000;
 
 export default function ProviderRequests() {
-  const [provider, setProvider] = useState<Provider | null>(null);
+  const { providerToken } = useAuth();
+  const [ provider,setProvider] = useState<Provider | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [actioningId, setActioningId] = useState<string | null>(null);
   const isMounted = useRef(true);
@@ -37,14 +39,13 @@ export default function ProviderRequests() {
   // 🔧 FIX: this page is only ever loaded by a logged-in Provider account now,
   // which stores its token separately from customers under "providerToken"
   // (not "userToken" — that's the Customer/User account's token).
-  const getToken = () => localStorage.getItem("providerToken");
-
+  
   useEffect(() => {
     const fetchMyProvider = async () => {
       try {
         const response = await fetch(`${API_URL}/providers/my-provider`, {
           headers: {
-            Authorization: `Bearer ${getToken()}`,
+            Authorization: `Bearer ${providerToken}`,
           },
         });
 
@@ -64,7 +65,7 @@ export default function ProviderRequests() {
     try {
       const response = await fetch(`${API_URL}/bookings/provider`, {
         headers: {
-          Authorization: `Bearer ${getToken()}`,
+          Authorization: `Bearer ${providerToken}`,
         },
       });
 
@@ -106,7 +107,7 @@ export default function ProviderRequests() {
       const response = await fetch(`${API_URL}/bookings/${id}/accept`, {
         method: "PATCH",
         headers: {
-          Authorization: `Bearer ${getToken()}`,
+          Authorization: `Bearer ${providerToken}`,
         },
       });
 
@@ -139,7 +140,7 @@ export default function ProviderRequests() {
       const response = await fetch(`${API_URL}/bookings/${id}/reject`, {
         method: "PATCH",
         headers: {
-          Authorization: `Bearer ${getToken()}`,
+          Authorization: `Bearer ${providerToken}`,
         },
       });
 

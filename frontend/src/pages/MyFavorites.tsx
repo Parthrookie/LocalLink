@@ -1,37 +1,42 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Favorite } from "../types/favorite";
+import { useAuth } from "../Context/AuthContext";
 
 export default function MyFavorites() {
+  const { token } = useAuth();
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchFavorites = async () => {
-      try {
-        const token = localStorage.getItem("userToken");
+  if (!token) {
+    setLoading(false);
+    return;
+  }
 
-        const response = await fetch(
-          "http://localhost:5000/api/favorites/my-favorites",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+  const fetchFavorites = async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/favorites/my-favorites",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-        const data = await response.json();
+      const data = await response.json();
 
-        setFavorites(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
+      setFavorites(data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchFavorites();
-  }, []);
+  fetchFavorites();
+}, [token]);
 
   if (loading) {
     return (

@@ -1,8 +1,17 @@
-import { ListFilter, LogOut, Shield, User, Heart, LayoutDashboard } from "lucide-react";
+import {
+  ListFilter,
+  LogOut,
+  Shield,
+  User,
+  Heart,
+  LayoutDashboard,
+} from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import NotificationBell from "../components/NotificationBell";
+import { useAuth } from "../Context/AuthContext";
 
 export function Navigation() {
+  const { user, provider, logout, logoutProvider } = useAuth();
   const location = useLocation();
   const isActive = (path: string) => location.pathname === path;
   const navigate = useNavigate();
@@ -11,22 +20,16 @@ export function Navigation() {
   // token/info in localStorage. The nav needs to check both to know who's
   // actually logged in — previously it only ever checked userInfo, so a
   // logged-in provider looked identical to a logged-out visitor here.
-  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
-  const providerInfo = JSON.parse(localStorage.getItem("providerInfo") || "null");
-  const isLoggedIn = Boolean(userInfo) || Boolean(providerInfo);
+  const isLoggedIn = Boolean(user) || Boolean(provider);
 
-  const logoutUser = () => {
-    localStorage.removeItem("userToken");
-    localStorage.removeItem("userInfo");
+  const handleUserLogout = () => {
+    logout();
     navigate("/");
-    window.location.reload();
   };
 
-  const logoutProvider = () => {
-    localStorage.removeItem("providerToken");
-    localStorage.removeItem("providerInfo");
+  const handleProviderLogout = () => {
+    logoutProvider();
     navigate("/");
-    window.location.reload();
   };
 
   return (
@@ -53,7 +56,7 @@ export function Navigation() {
             )}
 
             {/* ===== Customer-only nav items ===== */}
-            {userInfo && (
+            {user && (
               <Link
                 to="/services"
                 className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
@@ -67,7 +70,7 @@ export function Navigation() {
               </Link>
             )}
 
-            {userInfo && (
+            {user && (
               <Link
                 to="/favorites"
                 className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
@@ -81,9 +84,9 @@ export function Navigation() {
               </Link>
             )}
 
-            {userInfo && <NotificationBell />}
+            {isLoggedIn && <NotificationBell />}
 
-            {userInfo && (
+            {user && (
               <Link
                 to="/profile"
                 className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
@@ -97,7 +100,7 @@ export function Navigation() {
               </Link>
             )}
 
-            {userInfo?.role === "admin" && (
+            {user?.role === "admin" && (
               <Link
                 to="/admin"
                 className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
@@ -111,9 +114,9 @@ export function Navigation() {
               </Link>
             )}
 
-            {userInfo && (
+            {user && (
               <button
-                onClick={logoutUser}
+                onClick={handleUserLogout}
                 className="flex items-center space-x-1 px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
               >
                 <LogOut className="h-5 w-5" />
@@ -122,7 +125,7 @@ export function Navigation() {
             )}
 
             {/* ===== Provider-only nav items ===== */}
-            {providerInfo && (
+            {provider && (
               <Link
                 to="/provider-requests"
                 className={`flex items-center space-x-1 px-3 py-2 rounded-md transition-colors ${
@@ -136,9 +139,9 @@ export function Navigation() {
               </Link>
             )}
 
-            {providerInfo && (
+            {provider && (
               <button
-                onClick={logoutProvider}
+                onClick={handleProviderLogout}
                 className="flex items-center space-x-1 px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
               >
                 <LogOut className="h-5 w-5" />

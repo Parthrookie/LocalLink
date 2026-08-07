@@ -6,6 +6,7 @@ import ProviderTabs from "../components/providers/ProviderTabs";
 import type { Provider } from "../types/provider";
 import type { Review } from "../types/review";
 import BookingForm from "../components/providers/BookingForm";
+import { useAuth } from "../Context/AuthContext";
 
 export default function ProviderDetails() {
   const { id } = useParams();
@@ -13,8 +14,8 @@ export default function ProviderDetails() {
   const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [showBookingForm, setShowBookingForm] = useState(false);
-  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
-  const isOwnProvider = provider?.createdBy === userInfo?._id;
+  const { user } = useAuth();
+
 
   const fetchReviews = async () => {
     try {
@@ -58,11 +59,11 @@ export default function ProviderDetails() {
       <div className={providerStyles.container}>
         <ProviderHeader
           provider={provider}
-          isOwnProvider={isOwnProvider}
+          
           onBookService={() => {
-            if (!isOwnProvider) {
+           
               setShowBookingForm(true);
-            }
+            
           }}
         />
 

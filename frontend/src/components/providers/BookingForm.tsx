@@ -5,11 +5,13 @@ interface BookingFormProps {
   providerId: string;
   onClose: () => void;
 }
+import { useAuth } from "../../Context/AuthContext";
 
 export default function BookingForm({
-  providerId,
+    providerId,
   onClose,
 }: BookingFormProps) {
+  const { token } = useAuth();
   const [customerPhone, setCustomerPhone] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [bookingDate, setBookingDate] = useState("");
@@ -26,10 +28,10 @@ export default function BookingForm({
   };
 
   const handleBooking = async () => {
-    if (!localStorage.getItem("userToken")) {
-     showWarning("Please login first");
-      return;
-    }
+    if (!token) {
+  showWarning("Please login first");
+  return;
+}
 
     if (!customerPhone.trim()) {
       showWarning("Please enter phone number");
@@ -42,18 +44,18 @@ export default function BookingForm({
     }
 
     if (!bookingDate) {
-      alert("Please select a booking date and time");
+     showWarning("Please select a booking date and time");
       return;
     }
 
     if (!customerAddress.trim()) {
-      alert("Please enter your service address");
+      showWarning("Please enter your service address");
       return;
     }
 
     try {
       setBookingLoading(true);
-      const token = localStorage.getItem("userToken");
+      
 
       const response = await fetch(
         "http://localhost:5000/api/bookings",
@@ -81,7 +83,7 @@ export default function BookingForm({
 
 showSuccess(data.message);
 
-      alert("Booking successful!");
+      
 
       // Reset form fields
       setCustomerPhone("");

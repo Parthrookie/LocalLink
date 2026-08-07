@@ -1,13 +1,12 @@
 import { Navigate } from "react-router-dom";
+import { useAuth } from "../Context/AuthContext";
 
 interface Props {
   children: React.ReactNode;
 }
 
 export default function GuestRoute({ children }: Props) {
-  const userInfo = JSON.parse(
-    localStorage.getItem("userInfo") || "null"
-  );
+  const { user } = useAuth();
 
-  return userInfo ? <Navigate to="/profile" replace /> : <>{children}</>;
+  return user ? <Navigate to="/profile" replace /> : <>{children}</>;
 }

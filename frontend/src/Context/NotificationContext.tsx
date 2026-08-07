@@ -5,153 +5,401 @@ import {
   useState,
   type ReactNode,
 } from "react";
+
 import toast from "react-hot-toast";
 import socket from "../socket";
+
 import type { Notification } from "../types/notification";
+
 import {
   getNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
 } from "../services/notificationService";
 
+import { useAuth } from "./AuthContext";
+
+
 interface NotificationContextType {
   notifications: Notification[];
   unreadCount: number;
   loading: boolean;
+
   fetchNotifications: () => Promise<void>;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
 }
 
-const NotificationContext = createContext<NotificationContextType | undefined>(
-  undefined,
-);
 
-export const NotificationProvider = ({ children }: { children: ReactNode }) => {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
+const NotificationContext =
+  createContext<NotificationContextType | undefined>(undefined);
+
+
+
+export const NotificationProvider = ({
+  children,
+}: {
+  children: ReactNode;
+}) => {
+
+
+  const [notifications,setNotifications] =
+    useState<Notification[]>([]);
+
+
+  const [loading,setLoading] =
+    useState(true);
+
+
+
+  const {
+    user,
+    token,
+    provider,
+    providerToken,
+    updateProvider,
+  } = useAuth();
+
+
+
+  const currentAccount =
+    provider ?? user;
+
+
+  const currentToken =
+    providerToken ?? token;
+
+
+
+  const currentAccountType =
+    provider ? "Provider" : "User";
+
+
+
+
   const fetchNotifications = async () => {
-       const token = localStorage.getItem("userToken");
 
-    if (!token) {
+    if(!currentToken){
       setNotifications([]);
       setLoading(false);
       return;
     }
 
-    try {
-      const data = await getNotifications();
+
+    try{
+
+      const data =
+        await getNotifications(currentToken);
 
       setNotifications(data.notifications);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
+
     }
+    catch(error){
+
+      console.error(error);
+
+    }
+    finally{
+
+      setLoading(false);
+
+    }
+
   };
 
-  // Initial load + Socket connection
-  useEffect(() => {
-    const token = localStorage.getItem("userToken");
 
-    if (!token) {
+
+
+  useEffect(()=>{
+
+
+    if(!currentAccount || !currentToken){
       setLoading(false);
       return;
     }
 
-    const userInfo = localStorage.getItem("userInfo");
 
-    if (userInfo) {
-      const user = JSON.parse(userInfo);
 
-      socket.connect();
+    const registerSocket = ()=>{
 
-      if (socket.connected) {
-        socket.emit("register", user._id);
-      } else {
-        socket.once("connect", () => {
-          socket.emit("register", user._id);
-        });
-      }
+      socket.emit("register",{
 
-      socket.on("connect_error", (err) => {
-        console.error("Socket error:", err.message);
+        id:currentAccount._id,
+
+        type:currentAccountType,
+
       });
-    }
+
+    };
+
+
+
+    socket.connect();
+
+
+
+    socket.on(
+      "connect",
+      registerSocket
+    );
+
+
 
     fetchNotifications();
 
-    return () => {
-      socket.off("connect");
-      socket.off("connect_error");
+
+
+    return ()=>{
+
+      socket.off(
+        "connect",
+        registerSocket
+      );
+
       socket.disconnect();
-    };
-  }, []);
 
-  // Listen for realtime notifications
-  useEffect(() => {
-    const handleNotification = (notification: Notification) => {
-      setNotifications((prev) => [notification, ...prev]);
-
-      toast.success(notification.title);
     };
 
-    socket.on("notification", handleNotification);
 
-    return () => {
-      socket.off("notification", handleNotification);
-    };
-  }, []);
+  },[
+    currentAccount,
+    currentToken,
+    currentAccountType
+  ]);
 
-  const markAsRead = async (id: string) => {
-    await markNotificationAsRead(id);
 
-    setNotifications((prev) =>
-      prev.map((notification) =>
-        notification._id === id
-          ? { ...notification, isRead: true }
-          : notification,
-      ),
+
+
+
+
+
+  useEffect(()=>{
+
+
+    const handleNotification =
+      (notification:Notification)=>{
+
+
+        setNotifications(prev=>[
+          notification,
+          ...prev
+        ]);
+
+
+
+        toast.success(
+          notification.title
+        );
+
+
+
+        // refresh provider status after admin approval/rejection
+
+        if(
+          provider &&
+          providerToken &&
+          (
+            notification.type as string === "provider_approved" ||
+            notification.type as string === "provider_rejected"
+          )
+        ){
+
+
+          fetch(
+            "http://localhost:5000/api/providers/my-provider",
+            {
+              headers:{
+                Authorization:
+                `Bearer ${providerToken}`
+              }
+            }
+          )
+          .then(res=>res.json())
+          .then(data=>{
+
+            updateProvider(data);
+
+          })
+          .catch(err=>{
+
+            console.error(
+              "Provider refresh failed",
+              err
+            );
+
+          });
+
+        }
+
+      };
+
+
+
+
+    socket.on(
+      "notification",
+      handleNotification
     );
+
+
+
+    return ()=>{
+
+      socket.off(
+        "notification",
+        handleNotification
+      );
+
+    };
+
+
+  },[
+    provider,
+    providerToken,
+    updateProvider
+  ]);
+
+
+
+
+
+
+  const markAsRead = async(id:string)=>{
+
+
+    if(!currentToken)
+      return;
+
+
+
+    await markNotificationAsRead(
+      id,
+      currentToken
+    );
+
+
+
+    setNotifications(prev=>
+
+      prev.map(notification=>
+
+        notification._id===id
+
+        ?
+        {
+          ...notification,
+          isRead:true
+        }
+
+        :
+        notification
+
+      )
+
+    );
+
+
   };
 
-  const markAllAsRead = async () => {
-    await markAllNotificationsAsRead();
 
-    setNotifications((prev) =>
-      prev.map((notification) => ({
+
+
+
+
+  const markAllAsRead = async()=>{
+
+
+    if(!currentToken)
+      return;
+
+
+
+    await markAllNotificationsAsRead(
+      currentToken
+    );
+
+
+
+    setNotifications(prev=>
+
+      prev.map(notification=>({
+
         ...notification,
-        isRead: true,
-      })),
+        isRead:true
+
+      }))
+
     );
+
   };
 
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+
+
+
+  const unreadCount =
+    notifications.filter(
+      n=>!n.isRead
+    ).length;
+
+
+
+
+
 
   return (
+
     <NotificationContext.Provider
+
       value={{
+
         notifications,
+
         unreadCount,
+
         loading,
+
         fetchNotifications,
+
         markAsRead,
+
         markAllAsRead,
+
       }}
+
     >
+
       {children}
+
     </NotificationContext.Provider>
+
   );
+
 };
 
-export const useNotification = () => {
-  const context = useContext(NotificationContext);
 
-  if (!context) {
+
+
+
+
+export const useNotification = ()=>{
+
+
+  const context =
+    useContext(NotificationContext);
+
+
+
+  if(!context){
+
     throw new Error(
-      "useNotification must be used inside NotificationProvider.",
+      "useNotification must be used inside NotificationProvider"
     );
+
   }
 
+
+
   return context;
+
 };

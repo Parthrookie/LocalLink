@@ -4,9 +4,15 @@ const notificationSchema = new mongoose.Schema(
   {
     recipient: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
       required: true,
       index: true,
+      refPath: "recipientModel",
+    },
+
+    recipientModel: {
+      type: String,
+      required: true,
+      enum: ["User", "Provider"],
     },
 
     title: {
@@ -23,12 +29,8 @@ const notificationSchema = new mongoose.Schema(
 
     type: {
       type: String,
-      enum: [
-        "provider",
-        "booking",
-        "review",
-        "system",
-      ],
+      enum: ["provider",  "provider_approved",
+    "provider_rejected","booking", "review", "system",],
       required: true,
     },
 
@@ -53,7 +55,4 @@ const notificationSchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model(
-  "Notification",
-  notificationSchema,
-);
+export default mongoose.model("Notification", notificationSchema);

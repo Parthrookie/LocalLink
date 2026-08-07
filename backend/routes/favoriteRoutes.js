@@ -8,13 +8,9 @@ import { protectUser } from "../middleware/userAuthMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", protectUser, addFavorite);
-router.delete("/:providerId", protectUser, removeFavorite);
 
-router.get("/my-favorites", protectUser, getUserFavorites);
 
 router.post("/", protectUser, addFavorite);
-
 router.delete("/:providerId", protectUser, removeFavorite);
 
 router.get("/my-favorites", protectUser, getUserFavorites);

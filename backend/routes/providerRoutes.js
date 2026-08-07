@@ -54,11 +54,7 @@ router.get("/all", getAllProviders);
 router.get("/my-provider", protectProvider, getMyProvider);
 router.get("/me", protectProvider, getProviderProfile);
 
-router.put(
-  "/my-provider/resubmit",
-  protectProvider,
-  submitProviderForReview,
-);
+router.put("/my-provider/resubmit", protectProvider, submitProviderForReview);
 
 // Return provider by ID (public — for customers viewing a provider's page)
 router.get("/:id", getProviderById);
@@ -69,7 +65,7 @@ router.put(
   protectProvider,
   upload.fields([
     { name: "profilePhoto", maxCount: 1 },
-    { name: "shopPhoto", maxCount: 1 },
+    { name: "shopPhotos", maxCount: 5 },
   ]),
   updateProvider,
 );

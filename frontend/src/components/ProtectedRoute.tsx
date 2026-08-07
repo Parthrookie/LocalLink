@@ -1,20 +1,24 @@
 import { Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
+import { useAuth } from "../Context/AuthContext";
 
 interface Props {
   children: ReactNode;
 }
 
 export default function ProtectedRoute({ children }: Props) {
-  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
+  const { user, isLoading } = useAuth();
 
-  if (!userInfo) {
+  if (isLoading) {
+    return null;
+  }
+
+  if (!user) {
     return <Navigate to="/admin" replace />;
   }
 
-  if (userInfo.role !== "admin") {
+  if (user.role !== "admin") {
     return <Navigate to="/" replace />;
   }
-
   return <>{children}</>;
 }

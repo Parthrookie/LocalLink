@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { useAuth } from "../Context/AuthContext";
 
 interface Provider {
   businessName: string;
@@ -14,29 +15,28 @@ interface Booking {
 }
 
 function MyBookings() {
+  const { token } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
 
   useEffect(() => {
-    fetchBookings();
-  }, []);
+    if (token) {
+      fetchBookings();
+    }
+  }, [token]);
 
   const fetchBookings = async () => {
     try {
-      const token = localStorage.getItem("token");
-
       const res = await axios.get(
-        "http://localhost:5173/api/bookings/my",
+        "http://localhost:5000/api/bookings/my-bookings",
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       setBookings(res.data.bookings);
-    } catch (err) {
-      console.log(err);
-    }
+    } catch (err) {}
   };
 
   return (
@@ -49,11 +49,7 @@ function MyBookings() {
 
           <p>{booking.serviceName}</p>
 
-          <p>
-            {new Date(
-              booking.bookingDate
-            ).toLocaleDateString()}
-          </p>
+          <p>{new Date(booking.bookingDate).toLocaleDateString()}</p>
 
           <p>{booking.status}</p>
         </div>

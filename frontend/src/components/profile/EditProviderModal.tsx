@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { X, Camera } from "lucide-react";
 import { showSuccess, showError } from "../../utils/toast";
-
+import type {AuthProvider } from "../../Context/AuthContext";
+import { useAuth } from "../../Context/AuthContext";
 interface ProviderProfile {
   _id: string;
   name: string;
@@ -13,12 +14,13 @@ interface ProviderProfile {
   skills?: string[];
   description?: string;
   profilePhoto?: string;
+  shopPhotos?: string[];
 }
 
 interface EditProviderModalProps {
   isOpen: boolean;
   onClose: () => void;
-  provider: ProviderProfile;
+  provider: AuthProvider;
   onSaved: (updated: ProviderProfile) => void;
 }
 
@@ -41,35 +43,61 @@ export default function EditProviderModal({
   onSaved,
 }: EditProviderModalProps) {
   const [name, setName] = useState(provider.name);
-  const [category, setCategory] = useState(provider.category);
-  const [phone, setPhone] = useState(provider.phone);
-  const [location, setLocation] = useState(provider.location);
-  const [experience, setExperience] = useState(provider.experience);
+ const [category, setCategory] = useState(provider.category ?? "");
+const [phone, setPhone] = useState(provider.phone ?? "");
+const [location, setLocation] = useState(provider.location ?? "");
+const [experience, setExperience] = useState(provider.experience ?? "");
   const [skills, setSkills] = useState((provider.skills || []).join(", "));
   const [description, setDescription] = useState(provider.description || "");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | undefined>(provider.profilePhoto);
+
+const [existingShopPhotos, setExistingShopPhotos] = useState<string[]>(
+  provider.shopPhotos || []
+);
+
+const [newShopPhotoFiles, setNewShopPhotoFiles] = useState<File[]>([]);
+
+const [newShopPhotoPreviews, setNewShopPhotoPreviews] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const removeExistingPhoto = (index: number) => {
+  setExistingShopPhotos((prev) => prev.filter((_, i) => i !== index));
+};
+
+const removeNewPhoto = (index: number) => {
+  setNewShopPhotoFiles((prev) => prev.filter((_, i) => i !== index));
+  setNewShopPhotoPreviews((prev) => prev.filter((_, i) => i !== index));
+};
+
   // Reset form fields whenever the modal is (re)opened for a fresh provider
   useEffect(() => {
+
+     console.log("Provider received by modal:", provider);
+    console.log("Provider shopPhotos:", provider.shopPhotos);
+
+
     if (isOpen) {
       setName(provider.name);
-      setCategory(provider.category);
-      setPhone(provider.phone);
-      setLocation(provider.location);
-      setExperience(provider.experience);
+     setCategory(provider.category ?? "");
+setPhone(provider.phone ?? "");
+setLocation(provider.location ?? "");
+setExperience(provider.experience ?? "");
       setSkills((provider.skills || []).join(", "));
       setDescription(provider.description || "");
       setPhotoFile(null);
       setPhotoPreview(provider.profilePhoto);
+      setExistingShopPhotos(provider.shopPhotos || []);
+setNewShopPhotoFiles([]);
+setNewShopPhotoPreviews([]);
+      
     }
   }, [isOpen, provider]);
 
   if (!isOpen) return null;
 
-  const getToken = () => localStorage.getItem("providerToken");
+ const { providerToken } = useAuth();
 
   const handlePhotoClick = () => fileInputRef.current?.click();
 
@@ -83,13 +111,18 @@ export default function EditProviderModal({
   const handleSave = async () => {
     setIsSaving(true);
     try {
+      console.log("Saving existingShopPhotos:", existingShopPhotos);
+      console.log("Saving newShopPhotoFiles:", newShopPhotoFiles);
       const form = new FormData();
       form.append("name", name);
-      form.append("category", category);
-      form.append("phone", phone);
-      form.append("location", location);
-      form.append("experience", experience);
+      form.append("category", category || "");
+form.append("phone", phone || "");
+form.append("location", location || "");
+form.append("experience", experience || "");
       form.append("description", description);
+
+
+
       form.append(
         "skills",
         JSON.stringify(
@@ -103,11 +136,18 @@ export default function EditProviderModal({
       if (photoFile) {
         form.append("profilePhoto", photoFile);
       }
+     newShopPhotoFiles.forEach((photo) => {
+  form.append("shopPhotos", photo);
+});
+form.append(
+  "existingShopPhotos",
+  JSON.stringify(existingShopPhotos)
+);
 
       const response = await fetch(`${API_URL}/providers/${provider._id}`, {
         method: "PUT",
         headers: {
-          Authorization: `Bearer ${getToken()}`,
+          Authorization: `Bearer ${providerToken}`,
         },
         body: form,
       });
@@ -120,10 +160,16 @@ export default function EditProviderModal({
 
       onSaved(data);
       showSuccess("Profile updated successfully");
+
+      console.log("Saving existingShopPhotos:", existingShopPhotos);
+console.log("Saving newShopPhotoFiles:", newShopPhotoFiles);
       onClose();
+
+      
     } catch (error: any) {
       showError(error.message || "Failed to update profile");
     } finally {
+
       setIsSaving(false);
     }
   };
@@ -179,6 +225,119 @@ export default function EditProviderModal({
               <div className="text-sm text-gray-500">Tap the camera icon to upload a new photo.</div>
             </div>
           </div>
+
+          <div>
+ 
+
+  {newShopPhotoPreviews.length > 0 && (
+    <div className="grid grid-cols-3 gap-3 mt-3">
+      {newShopPhotoPreviews.map((photo, index) => (
+        <img
+          key={index}
+          src={photo}
+          alt={`Shop ${index + 1}`}
+          className="w-full h-24 rounded-lg object-cover border"
+        />
+      ))}
+    </div>
+  )}
+</div>
+<div>
+  <label className="block text-sm font-semibold text-gray-700 mb-2">
+    Shop Gallery
+  </label>
+
+  <input
+    type="file"
+    accept="image/*"
+    multiple
+    onChange={(e) => {
+      const files = Array.from(e.target.files || []);
+
+      if (files.length === 0) return;
+
+      if (existingShopPhotos.length + newShopPhotoFiles.length + files.length > 5) {
+        showError("Maximum 5 shop photos allowed.");
+        return;
+      }
+
+      setNewShopPhotoFiles((prev) => [...prev, ...files]);
+
+      setNewShopPhotoPreviews((prev) => [
+        ...prev,
+        ...files.map((file) => URL.createObjectURL(file)),
+      ]);
+    }}
+    className="w-full border border-gray-300 rounded-lg px-3 py-2"
+  />
+
+
+
+
+  {/* Existing Photos */}
+  {existingShopPhotos.length > 0 && (
+    <>
+      <p className="text-sm font-semibold mt-4 mb-2">
+        Current Photos
+      </p>
+
+      <div className="grid grid-cols-3 gap-3">
+        {existingShopPhotos.map((photo, index) => (
+          <div key={index} className="relative">
+            <img
+              src={photo}
+              alt={`Shop ${index + 1}`}
+              className="w-full h-24 object-cover rounded-lg border"
+            />
+
+            <button
+              type="button"
+              onClick={() => removeExistingPhoto(index)}
+              className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white hover:bg-red-700"
+            >
+              ×
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
+  )}
+
+
+
+  {/* New Photos */}
+  {newShopPhotoPreviews.length > 0 && (
+    <>
+      <p className="text-sm font-semibold mt-5 mb-2">
+        New Photos
+      </p>
+
+      <div className="grid grid-cols-3 gap-3">
+        {newShopPhotoPreviews.map((photo, index) => (
+          <div key={index} className="relative">
+            <img
+              src={photo}
+              alt={`Preview ${index + 1}`}
+              className="w-full h-24 object-cover rounded-lg border border-blue-400"
+            />
+
+            <button
+              type="button"
+              onClick={() => removeNewPhoto(index)}
+              className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white hover:bg-red-700"
+            >
+              ×
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
+  )}
+</div>
+
+
+
+
 
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Full Name</label>
@@ -261,6 +420,8 @@ export default function EditProviderModal({
             />
           </div>
         </div>
+
+        
 
         <div className="flex justify-end gap-3 px-6 py-5 border-t border-gray-100">
           <button

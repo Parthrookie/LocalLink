@@ -11,7 +11,6 @@ const uploadToCloudinary = (buffer, folder) => {
         const end = Date.now();
 
         if (error) {
-          console.log(error);
           reject(error);
         } else {
           resolve(result);

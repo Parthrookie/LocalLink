@@ -114,9 +114,6 @@ export default function NotificationBell() {
 
       setOpen(false);
 
-      console.log("Notification:", notification);
-      console.log("Link:", notification.link);
-
       if (notification.link) {
         navigate(notification.link);
       }
@@ -124,36 +121,6 @@ export default function NotificationBell() {
       console.error("Failed to open notification:", error);
     }
   };
-
-  // const groupedNotifications = {
-  //   Today: notifications.filter((notification) => {
-  //     const created = new Date(notification.createdAt);
-  //     const today = new Date();
-
-  //     return created.toDateString() === today.toDateString();
-  //   }),
-
-  //   Yesterday: notifications.filter((notification) => {
-  //     const created = new Date(notification.createdAt);
-
-  //     const yesterday = new Date();
-  //     yesterday.setDate(yesterday.getDate() - 1);
-
-  //     return created.toDateString() === yesterday.toDateString();
-  //   }),
-
-  //   Earlier: notifications.filter((notification) => {
-  //     const created = new Date(notification.createdAt);
-
-  //     const yesterday = new Date();
-  //     yesterday.setDate(yesterday.getDate() - 1);
-
-  //     return (
-  //       created.toDateString() !== new Date().toDateString() &&
-  //       created.toDateString() !== yesterday.toDateString()
-  //     );
-  //   }),
-  // };
 
   const groupedNotifications = {
     Today: notifications.filter((n) => isToday(new Date(n.createdAt))),
@@ -165,9 +132,6 @@ export default function NotificationBell() {
         !isToday(new Date(n.createdAt)) && !isYesterday(new Date(n.createdAt)),
     ),
   };
-
-  console.log("Bell notifications:", notifications);
-console.log("Unread:", unreadCount);
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -240,43 +204,6 @@ console.log("Unread:", unreadCount);
                 </p>
               </div>
             ) : (
-              // notifications.map((notification) => (
-              //   <div
-              //     onClick={() => handleNotificationClick(notification)}
-              //     key={notification._id}
-              //     className={`flex items-start gap-3 px-4 py-4 border-b last:border-b-0 cursor-pointer active:scale-[0.99] transition-all duration-200 hover:shadow-sm hover:translate-x-1 hover:bg-gray-50 ${getNotificationStyle(
-              //       notification,
-              //     )}`}
-              //   >
-              //     {/* Icon */}
-              //     <div className="mt-1 flex-shrink-0">
-              //       {getNotificationIcon(notification)}
-              //     </div>
-
-              //     {/* Content */}
-              //     <div className="flex-1 min-w-0">
-              //       <div className="flex items-center justify-between gap-2">
-              //         <h4 className="font-semibold text-gray-900 text-sm truncate">
-              //           {notification.title}
-              //         </h4>
-
-              //         {!notification.isRead && (
-              //           <span className="w-2.5 h-2.5 rounded-full bg-blue-600 flex-shrink-0" />
-              //         )}
-              //       </div>
-
-              //       <p className="text-sm text-gray-600 mt-1 break-words">
-              //         {notification.message}
-              //       </p>
-
-              //       <p className="text-xs text-gray-400 mt-2">
-              //         {formatDistanceToNow(new Date(notification.createdAt), {
-              //           addSuffix: true,
-              //         })}
-              //       </p>
-              //     </div>
-              //   </div>
-              // ))
               Object.entries(groupedNotifications).map(
                 ([group, items]) =>
                   items.length > 0 && (

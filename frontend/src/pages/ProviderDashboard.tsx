@@ -13,25 +13,8 @@ import {
   Hourglass,
 } from "lucide-react";
 import { showSuccess, showError } from "../utils/toast";
+import { useAuth } from "../Context/AuthContext";
 import EditProviderModal from "../components/profile/EditProviderModal";
-
-interface ProviderProfile {
-  _id: string;
-  name: string;
-  email: string;
-  phone: string;
-  category: string;
-  location: string;
-  experience: string;
-  skills?: string[];
-  description?: string;
-  profilePhoto?: string;
-  rating: number;
-  reviewCount: number;
-  status: "pending" | "approved" | "rejected";
-  rejectionReason?: string;
-  createdAt: string;
-}
 
 interface BookingCustomer {
   _id: string;
@@ -68,26 +51,26 @@ function getInitials(name: string) {
 }
 
 export default function ProviderDashboard() {
-  const [provider, setProvider] = useState<ProviderProfile | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [actioningId, setActioningId] = useState<string | null>(null);
   const [resubmitting, setResubmitting] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const { provider, providerToken, updateProvider } = useAuth();
   const isMounted = useRef(true);
-
-  const getToken = () => localStorage.getItem("providerToken");
 
   const fetchMyProvider = async () => {
     try {
       const response = await fetch(`${API_URL}/providers/my-provider`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
+        headers: { Authorization: `Bearer ${providerToken}` },
       });
 
       if (!response.ok) return;
 
       const data = await response.json();
-      if (isMounted.current) setProvider(data);
+      if (isMounted.current) {
+        updateProvider(data);
+      }
     } catch (error) {
       console.error(error);
     }
@@ -96,7 +79,7 @@ export default function ProviderDashboard() {
   const fetchBookings = async (isBackgroundRefresh = false) => {
     try {
       const response = await fetch(`${API_URL}/bookings/provider`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
+        headers: { Authorization: `Bearer ${providerToken}` },
       });
 
       const data = await response.json();
@@ -123,7 +106,9 @@ export default function ProviderDashboard() {
     return () => clearInterval(interval);
   }, [provider?._id]);
 
-  const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarSelected = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     if (!file || !provider) return;
 
@@ -134,14 +119,15 @@ export default function ProviderDashboard() {
 
       const response = await fetch(`${API_URL}/providers/${provider._id}`, {
         method: "PUT",
-        headers: { Authorization: `Bearer ${getToken()}` },
+        headers: { Authorization: `Bearer ${providerToken}` },
         body: form,
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Failed to update photo");
+      if (!response.ok)
+        throw new Error(data.message || "Failed to update photo");
 
-      setProvider(data);
+      updateProvider(data);
       showSuccess("Profile photo updated");
     } catch (error: any) {
       showError(error.message || "Failed to update photo");
@@ -156,14 +142,16 @@ export default function ProviderDashboard() {
     try {
       const response = await fetch(`${API_URL}/bookings/${id}/accept`, {
         method: "PATCH",
-        headers: { Authorization: `Bearer ${getToken()}` },
+        headers: { Authorization: `Bearer ${providerToken}` },
       });
       const data = await response.json();
       if (!data.success) {
         showError(data.message || "Failed to approve booking.");
         return;
       }
-      setBookings((prev) => prev.map((b) => (b._id === id ? { ...b, status: "Accepted" } : b)));
+      setBookings((prev) =>
+        prev.map((b) => (b._id === id ? { ...b, status: "Accepted" } : b)),
+      );
       showSuccess("Booking approved successfully.");
     } catch (error) {
       showError("Failed to approve booking.");
@@ -178,14 +166,16 @@ export default function ProviderDashboard() {
     try {
       const response = await fetch(`${API_URL}/bookings/${id}/reject`, {
         method: "PATCH",
-        headers: { Authorization: `Bearer ${getToken()}` },
+        headers: { Authorization: `Bearer ${providerToken}` },
       });
       const data = await response.json();
       if (!data.success) {
         showError(data.message || "Failed to reject booking.");
         return;
       }
-      setBookings((prev) => prev.map((b) => (b._id === id ? { ...b, status: "Rejected" } : b)));
+      setBookings((prev) =>
+        prev.map((b) => (b._id === id ? { ...b, status: "Rejected" } : b)),
+      );
       showSuccess("Booking rejected successfully.");
     } catch (error) {
       showError("Failed to reject booking.");
@@ -197,13 +187,16 @@ export default function ProviderDashboard() {
   const handleResubmit = async () => {
     setResubmitting(true);
     try {
-      const response = await fetch(`${API_URL}/providers/my-provider/resubmit`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
+      const response = await fetch(
+        `${API_URL}/providers/my-provider/resubmit`,
+        {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${providerToken}` },
+        },
+      );
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Failed to resubmit.");
-      setProvider(data);
+      updateProvider(data);
       showSuccess("Resubmitted for review.");
     } catch (error: any) {
       showError(error.message || "Failed to resubmit for review.");
@@ -264,9 +257,15 @@ export default function ProviderDashboard() {
               </div>
 
               <div>
-                <p className="text-blue-600 text-sm font-medium">Welcome back,</p>
-                <h1 className="text-3xl font-bold text-gray-900 mt-0.5">{provider.name}</h1>
-                <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold ${statusBadgeColor}`}>
+                <p className="text-blue-600 text-sm font-medium">
+                  Welcome back,
+                </p>
+                <h1 className="text-3xl font-bold text-gray-900 mt-0.5">
+                  {provider.name}
+                </h1>
+                <span
+                  className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold ${statusBadgeColor}`}
+                >
                   {provider.status === "approved"
                     ? "Provider"
                     : provider.status === "pending"
@@ -331,7 +330,9 @@ export default function ProviderDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
           <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Profile Information</h2>
+              <h2 className="text-lg font-bold text-gray-900">
+                Profile Information
+              </h2>
               <button
                 onClick={() => setIsEditModalOpen(true)}
                 className="text-sm font-semibold text-blue-600 hover:underline"
@@ -347,7 +348,9 @@ export default function ProviderDashboard() {
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Full Name</div>
-                  <div className="font-semibold text-gray-900">{provider.name}</div>
+                  <div className="font-semibold text-gray-900">
+                    {provider.name}
+                  </div>
                 </div>
               </div>
 
@@ -357,7 +360,9 @@ export default function ProviderDashboard() {
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Email</div>
-                  <div className="font-semibold text-gray-900">{provider.email}</div>
+                  <div className="font-semibold text-gray-900">
+                    {provider.email}
+                  </div>
                 </div>
               </div>
 
@@ -367,7 +372,9 @@ export default function ProviderDashboard() {
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Phone</div>
-                  <div className="font-semibold text-gray-900">{provider.phone}</div>
+                  <div className="font-semibold text-gray-900">
+                    {provider.phone}
+                  </div>
                 </div>
               </div>
 
@@ -377,7 +384,9 @@ export default function ProviderDashboard() {
                 </div>
                 <div>
                   <div className="text-xs text-gray-500">Location</div>
-                  <div className="font-semibold text-gray-900">{provider.location}</div>
+                  <div className="font-semibold text-gray-900">
+                    {provider.location}
+                  </div>
                 </div>
               </div>
 
@@ -386,9 +395,11 @@ export default function ProviderDashboard() {
                   <Briefcase size={16} className="text-blue-600" />
                 </div>
                 <div>
-                  <div className="text-xs text-gray-500">Category / Experience</div>
+                  <div className="text-xs text-gray-500">
+                    Category / Experience
+                  </div>
                   <div className="font-semibold text-gray-900">
-                    {provider.category} · {provider.experience}
+                    {provider.category ?? "-"} · {provider.experience ?? "-"}
                   </div>
                 </div>
               </div>
@@ -408,7 +419,9 @@ export default function ProviderDashboard() {
           </div>
 
           <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 p-6">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-4">
+              Quick Actions
+            </h2>
 
             <div className="flex flex-col gap-2">
               <a
@@ -418,7 +431,9 @@ export default function ProviderDashboard() {
                 <div className="bg-blue-50 rounded-full p-2">
                   <Calendar size={16} className="text-blue-600" />
                 </div>
-                <span className="font-semibold text-gray-800 flex-1">Service Requests</span>
+                <span className="font-semibold text-gray-800 flex-1">
+                  Service Requests
+                </span>
                 {pendingCount > 0 && (
                   <span className="bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                     {pendingCount}
@@ -433,16 +448,21 @@ export default function ProviderDashboard() {
                 <div className="bg-blue-50 rounded-full p-2">
                   <UserIcon size={16} className="text-blue-600" />
                 </div>
-                <span className="font-semibold text-gray-800">Edit Profile</span>
+                <span className="font-semibold text-gray-800">
+                  Edit Profile
+                </span>
               </button>
 
               <div className="flex items-center gap-3 py-3 px-2 rounded-lg">
                 <div className="bg-blue-50 rounded-full p-2">
                   <Star size={16} className="text-blue-600" />
                 </div>
-                <span className="font-semibold text-gray-800 flex-1">Rating</span>
+                <span className="font-semibold text-gray-800 flex-1">
+                  Rating
+                </span>
                 <span className="text-sm text-gray-600">
-                  {provider.rating.toFixed(1)} ({provider.reviewCount})
+                  {(provider.rating ?? 0).toFixed(1)} (
+                  {provider.reviewCount ?? 0})
                 </span>
               </div>
             </div>
@@ -450,10 +470,15 @@ export default function ProviderDashboard() {
         </div>
 
         {/* Bookings */}
-        <div id="bookings" className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <div
+          id="bookings"
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6"
+        >
           <div className="bg-white rounded-2xl border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-gray-900">Recent Requests</h2>
+              <h2 className="text-lg font-bold text-gray-900">
+                Recent Requests
+              </h2>
             </div>
 
             {recentBookings.length === 0 ? (
@@ -481,7 +506,9 @@ export default function ProviderDashboard() {
                         </div>
                       </div>
                     </div>
-                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusBadgeStyles[booking.status]}`}>
+                    <span
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusBadgeStyles[booking.status]}`}
+                    >
                       {booking.status}
                     </span>
                   </div>
@@ -491,7 +518,9 @@ export default function ProviderDashboard() {
           </div>
 
           <div className="bg-white rounded-2xl border border-gray-100 p-6">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">Pending Requests</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-4">
+              Pending Requests
+            </h2>
 
             {bookings.filter((b) => b.status === "Pending").length === 0 ? (
               <div className="flex flex-col items-center justify-center py-10 text-gray-400">
@@ -503,7 +532,10 @@ export default function ProviderDashboard() {
                 {bookings
                   .filter((b) => b.status === "Pending")
                   .map((booking) => (
-                    <div key={booking._id} className="border border-gray-100 rounded-xl px-4 py-3">
+                    <div
+                      key={booking._id}
+                      className="border border-gray-100 rounded-xl px-4 py-3"
+                    >
                       <div className="flex justify-between items-center mb-2">
                         <div className="font-semibold text-gray-900 text-sm">
                           {booking.serviceName || "Service Booking"}
@@ -537,7 +569,9 @@ export default function ProviderDashboard() {
 
         {/* Account Information */}
         <div className="bg-white rounded-2xl border border-gray-100 p-6 mt-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Account Information</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-4">
+            Account Information
+          </h2>
           <div className="flex flex-col gap-2 text-gray-700 text-sm">
             <div className="flex items-center gap-2">
               <UserIcon size={15} className="text-gray-400" /> {provider.name}
@@ -547,7 +581,10 @@ export default function ProviderDashboard() {
             </div>
             <div className="flex items-center gap-2">
               <Calendar size={15} className="text-gray-400" />
-              Joined {new Date(provider.createdAt).toLocaleDateString("en-GB")}
+              Joined{" "}
+              {provider.createdAt
+                ? new Date(provider.createdAt).toLocaleDateString("en-GB")
+                : "-"}
             </div>
           </div>
         </div>
@@ -557,7 +594,12 @@ export default function ProviderDashboard() {
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         provider={provider}
-        onSaved={(updated) => setProvider(provider ? { ...provider, ...updated } : null)}
+        onSaved={(updated) =>
+          updateProvider({
+            ...provider!,
+            ...updated,
+          })
+        }
       />
     </div>
   );

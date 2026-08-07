@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../Context/AuthContext";
 
 export interface BookingRecord {
   _id: string;
@@ -18,11 +19,17 @@ interface UseMyBookingsResult {
 }
 
 export function useMyBookings(): UseMyBookingsResult {
+  const { token } = useAuth();
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+
+     if (!token) {
+    setLoading(false);
+    return;
+  }
     let cancelled = false;
 
     const fetchBookings = async () => {
@@ -31,7 +38,7 @@ export function useMyBookings(): UseMyBookingsResult {
           "http://localhost:5000/api/bookings/my-bookings",
           {
             headers: {
-              Authorization: `Bearer ${localStorage.getItem("userToken")}`,
+             Authorization: `Bearer ${token}`,
             },
           },
         );
@@ -61,7 +68,7 @@ export function useMyBookings(): UseMyBookingsResult {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [token]);
 
   return { bookings, loading, error };
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { showSuccess,showError} from "../../utils/toast";
+import { useAuth } from "../../Context/AuthContext";
 
 interface Props {
   providerId: string;
@@ -7,6 +8,8 @@ interface Props {
 }
 
 export default function AddReviewForm({ providerId, onReviewAdded }: Props) {
+const { token } = useAuth();
+  
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
 
@@ -14,8 +17,7 @@ export default function AddReviewForm({ providerId, onReviewAdded }: Props) {
     e.preventDefault();
 
     try {
-      const token = localStorage.getItem("userToken");
-
+      
       const response = await fetch("http://localhost:5000/api/reviews", {
         method: "POST",
         headers: {

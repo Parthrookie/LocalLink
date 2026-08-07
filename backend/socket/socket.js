@@ -1,4 +1,4 @@
-const connectedUsers = new Map();
+const connectedAccounts = new Map();
 
 let io;
 
@@ -6,17 +6,26 @@ export const initializeSocket = (socketServer) => {
   io = socketServer;
 
   io.on("connection", (socket) => {
-    socket.on("register", (userId) => {
-      connectedUsers.set(userId.toString(), socket.id);
+    socket.on("register", ({ id, type }) => {
+      if (!type) return;
 
-      for (const [id, socketId] of connectedUsers.entries()) {
+      if (type === "Admin") {
+        connectedAccounts.set("Admin", socket.id);
+        return;
       }
+
+      if (!id) return;
+
+      const accountKey = `${type}_${id}`;
+
+      connectedAccounts.set(accountKey, socket.id);
     });
 
     socket.on("disconnect", () => {
-      for (const [userId, socketId] of connectedUsers.entries()) {
+      for (const [accountKey, socketId] of connectedAccounts.entries()) {
         if (socketId === socket.id) {
-          connectedUsers.delete(userId);
+          connectedAccounts.delete(accountKey);
+
           break;
         }
       }
@@ -24,16 +33,28 @@ export const initializeSocket = (socketServer) => {
   });
 };
 
-export const sendNotificationToUser = (userId, notification) => {
-  for (const [id, socketId] of connectedUsers.entries()) {
-    console.log(`${id} => ${socketId}`);
-  }
+export const sendNotification = (recipientId, recipientModel, notification) => {
+  const accountKey = `${recipientModel}_${recipientId}`;
 
-  const socketId = connectedUsers.get(userId.toString());
+  const socketId = connectedAccounts.get(accountKey);
 
   if (!socketId) {
     return;
   }
 
   io.to(socketId).emit("notification", notification);
+};
+
+export const emitProviderUpdate = (data) => {
+  if (!io) return;
+
+  io.emit("provider_updated", data);
+};
+
+export const notifyAdminProviderUpdate = () => {
+  const socketId = connectedAccounts.get("Admin");
+
+  if (!socketId) return;
+
+  io.to(socketId).emit("provider_updated");
 };

@@ -7,10 +7,12 @@ import { Toaster } from "react-hot-toast";
 import { LightboxProvider } from "./components/lightbox/LightboxProvider";
 import Lightbox from "./components/lightbox/Lightbox";
 import { NotificationProvider } from "./Context/NotificationContext";
+import { AuthProvider } from "./Context/AuthContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+       <AuthProvider>
        <NotificationProvider>
        <LightboxProvider>
       <App />
@@ -26,6 +28,7 @@ createRoot(document.getElementById("root")!).render(
       />
       </LightboxProvider>
       </NotificationProvider>
+      </AuthProvider>
     </GoogleOAuthProvider>
   </StrictMode>,
 );

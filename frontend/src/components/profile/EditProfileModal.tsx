@@ -3,6 +3,7 @@ import { X, Camera } from "lucide-react";
 import Transition from "../ui/transition/Transition";
 import { showSuccess, showError } from "../../utils/toast";
 import type { User, Provider } from "../../types/profile";
+import { useAuth } from "../../Context/AuthContext";
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -29,9 +30,7 @@ interface FormState {
 
 const API_BASE = "http://localhost:5000/api";
 
-function getToken() {
-  return localStorage.getItem("userToken");
-}
+
 
 export default function EditProfileModal({
   isOpen,
@@ -40,6 +39,7 @@ export default function EditProfileModal({
   provider,
   onSaved,
 }: EditProfileModalProps) {
+   const { token, updateUser } = useAuth();
   const isProvider = Boolean(provider);
 
   const buildInitialState = (): FormState => ({
@@ -103,7 +103,7 @@ export default function EditProfileModal({
     setIsSubmitting(true);
 
     try {
-      const token = getToken();
+      
 
       // 1) Personal / account fields — shared by Customers and Providers.
       const userForm = new FormData();

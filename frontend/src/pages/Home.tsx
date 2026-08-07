@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../Context/AuthContext";
 import {
   Search,
   UserPlus,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 
 export function HomePage() {
-  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
+  const { user } = useAuth();
 
   const services = [
     { icon: Wrench, name: "Plumber", color: "text-blue-600" },
@@ -31,14 +32,14 @@ export function HomePage() {
           <h1 className="text-5xl font-bold text-gray-900 mb-4">LocalLink</h1>
           
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            {userInfo
-              ? `Welcome back, ${userInfo.name}!`
+            {user
+              ? `Welcome back, ${user.name}!`
               : "Connect with trusted service providers in your area."}
           </p>
 
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            {!userInfo ? (
+            {!user ? (
               <Link
                 to="/login"
                 className="inline-flex items-center justify-center px-10 py-4 rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 text-white font-semibold text-lg shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300"

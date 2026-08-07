@@ -1,21 +1,22 @@
 import express from "express";
+
 import {
   getNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
 } from "../controllers/notificationController.js";
 
-import { protectUser } from "../middleware/userAuthMiddleware.js";
+import { protectNotification } from "../middleware/notificationAuthMiddleware.js";
 
 const router = express.Router();
 
-// Get all notifications for the logged-in user
-router.get("/", protectUser, getNotifications);
+// Get all notifications
+router.get("/", protectNotification, getNotifications);
 
-// Mark a single notification as read
-router.patch("/:id/read", protectUser, markNotificationAsRead);
+// Mark one notification as read
+router.patch("/:id/read", protectNotification, markNotificationAsRead);
 
 // Mark all notifications as read
-router.patch("/read-all", protectUser, markAllNotificationsAsRead);
+router.patch("/read-all", protectNotification, markAllNotificationsAsRead);
 
 export default router;

@@ -1,12 +1,14 @@
 import NotificationRepository from "../services/notificationRepository.js";
 
-// Get logged-in user's notifications
+// ==========================================
+// Get all notifications
 // GET /api/notifications
-
+// ==========================================
 export const getNotifications = async (req, res) => {
   try {
     const notifications = await NotificationRepository.getByRecipient(
-      req.user._id,
+      req.account._id,
+      req.account.type,
     );
 
     res.status(200).json({
@@ -29,7 +31,8 @@ export const markNotificationAsRead = async (req, res) => {
   try {
     const notification = await NotificationRepository.markAsRead(
       req.params.id,
-      req.user._id,
+      req.account._id,
+      req.account.type,
     );
 
     if (!notification) {
@@ -57,7 +60,10 @@ export const markNotificationAsRead = async (req, res) => {
 // ==========================================
 export const markAllNotificationsAsRead = async (req, res) => {
   try {
-    await NotificationRepository.markAllAsRead(req.user._id);
+    await NotificationRepository.markAllAsRead(
+      req.account._id,
+      req.account.type,
+    );
 
     res.status(200).json({
       success: true,

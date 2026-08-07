@@ -1,49 +1,18 @@
-// import Notification from "../models/Notification.js";
-
-// class NotificationRepository {
-//   static async create({
-//     recipient,
-//     title,
-//     message,
-//     type,
-//     link = "",
-//     metadata = {},
-//   }) {
-//     return Notification.create({
-//       recipient,
-//       title,
-//       message,
-//       type,
-//       link,
-//       metadata,
-//     });
-//   }
-// }
-
-// export default NotificationRepository;
-
-
 import Notification from "../models/Notification.js";
 
 class NotificationRepository {
   static async create({
     recipient,
+    recipientModel,
     title,
     message,
     type,
     link = "",
     metadata = {},
   }) {
-
- console.log("Creating notification:", {
-    recipient,
-    title,
-    message,
-    type,
-  });
-
     return Notification.create({
       recipient,
+      recipientModel,
       title,
       message,
       type,
@@ -52,17 +21,21 @@ class NotificationRepository {
     });
   }
 
-  static async getByRecipient(recipient) {
-    return Notification.find({ recipient }).sort({
+  static async getByRecipient(recipient, recipientModel) {
+    return Notification.find({
+      recipient,
+      recipientModel,
+    }).sort({
       createdAt: -1,
     });
   }
 
-  static async markAsRead(id, recipient) {
+  static async markAsRead(id, recipient, recipientModel) {
     return Notification.findOneAndUpdate(
       {
         _id: id,
         recipient,
+        recipientModel,
       },
       {
         isRead: true,
@@ -73,10 +46,11 @@ class NotificationRepository {
     );
   }
 
-  static async markAllAsRead(recipient) {
+  static async markAllAsRead(recipient, recipientModel) {
     return Notification.updateMany(
       {
         recipient,
+        recipientModel,
         isRead: false,
       },
       {

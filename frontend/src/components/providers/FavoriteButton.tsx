@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
 import { providerStyles } from "../../styles/providerStyles";
+import { useAuth } from "../../Context/AuthContext";
+import { showWarning } from "../../utils/toast";
 
 interface Props {
   providerId: string;
@@ -9,37 +11,44 @@ interface Props {
 
 export default function FavoriteButton({ providerId, variant = "default" }: Props) {
   const [isFavorite, setIsFavorite] = useState(false);
-  useEffect(() => {
-    const checkFavorite = async () => {
-      try {
-        const token = localStorage.getItem("userToken");
+  const { token } = useAuth();
 
-        const response = await fetch(
-          "http://localhost:5000/api/favorites/my-favorites",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+
+ useEffect(() => {
+  if (!token){
+    showWarning("Please login to save providers.");
+    return;} 
+
+  const checkFavorite = async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/favorites/my-favorites",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        );
+        }
+      );
 
-        const favorites = await response.json();
+      const favorites = await response.json();
 
-        const saved = favorites.some(
-          (favorite: any) => favorite.provider._id === providerId,
-        );
+      const saved = favorites.some(
+        (favorite: any) => favorite.provider._id === providerId
+      );
 
-        setIsFavorite(saved);
-      } catch (error) {
-        console.error(error);
-      }
-    };
+      setIsFavorite(saved);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-    checkFavorite();
-  }, [providerId]);
+  checkFavorite();
+}, [providerId, token]);
   const handleFavorite = async () => {
     try {
-      const token = localStorage.getItem("userToken");
+      if (!token) {
+  return;
+}
 
       if (isFavorite) {
         const response = await fetch(

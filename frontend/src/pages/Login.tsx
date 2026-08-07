@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { showSuccess, showError } from "../utils/toast";
+import { useAuth } from "../Context/AuthContext";
 
 export function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   // 🔧 NEW: toggle between Customer and Provider login. Selecting "Provider"
   // sends the person to the separate ProviderLogin page/flow — the two account
@@ -43,14 +45,21 @@ export function Login() {
         throw new Error(data.message);
       }
 
-      localStorage.setItem("userToken", data.token);
+    
 
-      localStorage.setItem("userInfo", JSON.stringify(data));
+      login(
+  {
+    _id: data._id,
+    name: data.name,
+    email: data.email,
+    role: data.role,
+  },
+  data.token,
+);
 
-      showSuccess("Login successful");
+showSuccess("Login successful");
 
-      navigate("/profile");
-      window.location.reload();
+navigate("/profile");
     } catch (error: any) {
       showError(error.message);
     }
@@ -141,12 +150,19 @@ export function Login() {
 
                 const data = await response.json();
 
-                localStorage.setItem("userToken", data.token);
+                
+login(
+  {
+    _id: data._id,
+    name: data.name,
+    email: data.email,
+    role: data.role,
+  },
+  data.token,
+);
+showSuccess("Login successful");
+navigate("/");
 
-                localStorage.setItem("userInfo", JSON.stringify(data));
-
-                navigate("/");
-                window.location.reload();
               } catch (error) {
                 console.error(error);
               }

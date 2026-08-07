@@ -13,8 +13,7 @@ export interface Provider {
   reviewCount: number;
   profilePhoto?: string;
   shopPhotos?: string[];
-  createdBy: string;
-  isVerified?: boolean;
+   isVerified?: boolean;
   completedBookings?: number;
   isAvailableToday?: boolean;
   workingHours?: string;

@@ -1,4 +1,11 @@
 import Provider from "../models/Provider.js";
+import Notification from "../models/Notification.js";
+import {
+  sendNotification,
+  emitProviderUpdate,
+  notifyAdminProviderUpdate,
+} from "../socket/socket.js";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 
 // 🔧 NOTE: registerProvider has moved to providerAuthController.js as signupProvider,
 // since account creation now IS the authentication step (providers set a password
@@ -70,6 +77,24 @@ export const approveProvider = async (req, res) => {
 
     await provider.save();
 
+    notifyAdminProviderUpdate();
+
+    const notification = await Notification.create({
+      recipient: provider._id,
+      recipientModel: "Provider",
+      title: "Application Approved",
+      message:
+        "Congratulations! Your provider account has been approved and is now visible to customers.",
+      type: "provider_approved",
+    });
+
+    sendNotification(provider._id, "Provider", notification);
+
+    emitProviderUpdate({
+      providerId: provider._id,
+      status: "approved",
+    });
+
     res.json(provider);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -103,6 +128,22 @@ export const rejectProvider = async (req, res) => {
     });
 
     await provider.save();
+    notifyAdminProviderUpdate();
+
+    const notification = await Notification.create({
+      recipient: provider._id,
+      recipientModel: "Provider",
+      title: "Application Rejected",
+      message: reason.trim(),
+      type: "provider_rejected",
+    });
+
+    sendNotification(provider._id, "Provider", notification);
+
+    emitProviderUpdate({
+      providerId: provider._id,
+      status: "rejected",
+    });
 
     res.json(provider);
   } catch (error) {
@@ -173,15 +214,49 @@ export const updateProvider = async (req, res) => {
     provider.skills = req.body.skills ?? provider.skills;
 
     if (req.files?.profilePhoto?.[0]) {
-      provider.profilePhoto = req.files.profilePhoto[0].filename;
+      const uploadedProfile = await uploadToCloudinary(
+        req.files.profilePhoto[0].buffer,
+        "locallink/providers/profile",
+      );
+
+      provider.profilePhoto = uploadedProfile.secure_url;
     }
 
-    if (req.files?.shopPhoto?.[0]) {
-      provider.shopPhoto = req.files.shopPhoto[0].filename;
+    let remainingPhotos = [];
+
+    if (req.body.existingShopPhotos) {
+      try {
+        remainingPhotos = JSON.parse(req.body.existingShopPhotos);
+      } catch {
+        remainingPhotos = [];
+      }
     }
+
+    // Upload newly selected photos
+    let newPhotos = [];
+
+    if (req.files?.shopPhotos?.length) {
+      newPhotos = await Promise.all(
+        req.files.shopPhotos.map(async (photo) => {
+          const uploaded = await uploadToCloudinary(
+            photo.buffer,
+            "locallink/providers/shop",
+          );
+
+          return uploaded.secure_url;
+        }),
+      );
+    }
+
+    // Merge old + new
+    provider.shopPhotos = [...remainingPhotos, ...newPhotos];
 
     const updatedProvider = await provider.save();
 
+    emitProviderUpdate({
+      providerId: provider._id,
+      status: "pending",
+    });
     res.status(200).json(updatedProvider);
   } catch (error) {
     res.status(500).json({
@@ -215,6 +290,8 @@ export const submitProviderForReview = async (req, res) => {
     });
 
     const updatedProvider = await provider.save();
+
+    notifyAdminProviderUpdate();
 
     res.status(200).json(updatedProvider);
   } catch (error) {

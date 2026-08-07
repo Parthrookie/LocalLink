@@ -4,7 +4,7 @@ import {
   sendProviderResubmittedEmail,
   sendProviderSubmittedEmail,
 } from "../utils/email/providerEmails.js";
-import { sendNotificationToUser } from "../socket/socket.js";
+import { sendNotification } from "../socket/socket.js";
 import {
   sendBookingRequestEmail,
   sendBookingAcceptedEmail,
@@ -20,7 +20,8 @@ class NotificationService {
       await sendProviderSubmittedEmail(provider);
 
       const notification = await NotificationRepository.create({
-        recipient: provider.createdBy,
+       recipient: provider._id,
+recipientModel: "Provider",
         title: "Application Received",
         message:
           "Your provider application has been received and is under review.",
@@ -31,7 +32,11 @@ class NotificationService {
         },
       });
 
-      sendNotificationToUser(notification.recipient, notification);
+      sendNotification(
+        notification.recipient,
+        notification.recipientModel,
+        notification,
+      );
     } catch (error) {
       console.error(
         "Failed to send provider submitted notification:",
@@ -45,7 +50,8 @@ class NotificationService {
       await sendProviderApprovedEmail(provider);
 
       const notification = await NotificationRepository.create({
-        recipient: provider.createdBy,
+        recipient: provider._id,
+recipientModel: "Provider",
         title: "Application Approved",
         message:
           "Congratulations! Your provider application has been approved.",
@@ -56,7 +62,11 @@ class NotificationService {
         },
       });
 
-      sendNotificationToUser(notification.recipient, notification);
+      sendNotification(
+        notification.recipient,
+        notification.recipientModel,
+        notification,
+      );
     } catch (error) {
       console.error(
         "Failed to send provider approved notification:",
@@ -70,7 +80,8 @@ class NotificationService {
       await sendProviderRejectedEmail(provider, reason);
 
       const notification = await NotificationRepository.create({
-        recipient: provider.createdBy,
+        recipient: provider._id,
+recipientModel: "Provider",
         title: "Application Rejected",
         message: `Reason: ${reason}`,
         type: "provider",
@@ -80,7 +91,11 @@ class NotificationService {
         },
       });
 
-      sendNotificationToUser(notification.recipient, notification);
+      sendNotification(
+        notification.recipient,
+        notification.recipientModel,
+        notification,
+      );
     } catch (error) {
       console.error(
         "Failed to send provider rejected notification:",
@@ -94,7 +109,8 @@ class NotificationService {
       await sendProviderResubmittedEmail(provider);
 
       const notification = await NotificationRepository.create({
-        recipient: provider.createdBy,
+       recipient: provider._id,
+recipientModel: "Provider",
         title: "Application Resubmitted",
         message: "Your updated application has been submitted for review.",
         type: "provider",
@@ -104,7 +120,11 @@ class NotificationService {
         },
       });
 
-      sendNotificationToUser(notification.recipient, notification);
+      sendNotification(
+        notification.recipient,
+        notification.recipientModel,
+        notification,
+      );
     } catch (error) {
       console.error(
         "Failed to send provider resubmitted notification:",
@@ -115,10 +135,15 @@ class NotificationService {
 
   static async bookingRequested(booking) {
     try {
-      await sendBookingRequestEmail(booking);
+      try {
+        await sendBookingRequestEmail(booking);
+      } catch (error) {
+        console.error("Booking request email failed:", error.message);
+      }
 
       const notification = await NotificationRepository.create({
-        recipient: booking.provider.createdBy,
+        recipient: booking.provider._id,
+        recipientModel: "Provider",
         title: "New Booking Request",
         message: `${booking.customer.name} requested "${booking.serviceName}".`,
         type: "booking",
@@ -128,7 +153,11 @@ class NotificationService {
         },
       });
 
-      sendNotificationToUser(notification.recipient, notification);
+      sendNotification(
+        notification.recipient,
+        notification.recipientModel,
+        notification,
+      );
     } catch (error) {
       console.error(error);
     }
@@ -140,6 +169,7 @@ class NotificationService {
 
       const notification = await NotificationRepository.create({
         recipient: booking.customer._id,
+        recipientModel: "User",
         title: "Booking Accepted",
         message: `${booking.provider.name} accepted your booking.`,
         type: "booking",
@@ -149,7 +179,11 @@ class NotificationService {
         },
       });
 
-      sendNotificationToUser(notification.recipient, notification);
+      sendNotification(
+        notification.recipient,
+        notification.recipientModel,
+        notification,
+      );
     } catch (error) {
       console.error("Notification error:", error);
     }
@@ -161,6 +195,7 @@ class NotificationService {
 
       const notification = await NotificationRepository.create({
         recipient: booking.customer._id,
+        recipientModel: "User",
         title: "Booking Rejected",
         message: `${booking.provider.name} rejected your booking.`,
         type: "booking",
@@ -170,7 +205,11 @@ class NotificationService {
         },
       });
 
-      sendNotificationToUser(notification.recipient, notification);
+      sendNotification(
+        notification.recipient,
+        notification.recipientModel,
+        notification,
+      );
     } catch (error) {
       console.error(
         "Failed to send booking rejected notification:",
@@ -184,7 +223,8 @@ class NotificationService {
       await sendBookingCancelledEmail(booking);
 
       const notification = await NotificationRepository.create({
-        recipient: booking.provider.createdBy,
+        recipient: booking.provider._id,
+        recipientModel: "Provider",
         title: "Booking Cancelled",
         message: `${booking.customer.name} cancelled a booking.`,
         type: "booking",
@@ -194,7 +234,11 @@ class NotificationService {
         },
       });
 
-      sendNotificationToUser(notification.recipient, notification);
+      sendNotification(
+        notification.recipient,
+        notification.recipientModel,
+        notification,
+      );
     } catch (error) {
       console.error(
         "Failed to send booking cancelled notification:",

@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import Provider from "../models/Provider.js";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+import NotificationService from "../services/notificationService.js";
 
 const generateToken = (id) => {
   return jwt.sign({ id, role: "provider" }, process.env.JWT_SECRET, {
@@ -38,10 +40,34 @@ export const signupProvider = async (req, res) => {
       });
     }
 
-    const profilePhoto = req.files?.profilePhoto?.[0]?.filename || "";
-    const shopPhotos = req.files?.shopPhotos
-      ? req.files.shopPhotos.map((f) => f.filename)
-      : [];
+   
+
+let profilePhoto = "";
+
+if (req.files?.profilePhoto?.[0]) {
+  const uploadedProfile = await uploadToCloudinary(
+    req.files.profilePhoto[0].buffer,
+    "locallink/providers/profile",
+  );
+
+  profilePhoto = uploadedProfile.secure_url;
+}
+
+let shopPhotos = [];
+
+if (req.files?.shopPhotos?.length) {
+  shopPhotos = await Promise.all(
+    req.files.shopPhotos.map(async (photo) => {
+      const uploaded = await uploadToCloudinary(
+        photo.buffer,
+        "locallink/providers/shop",
+      );
+
+      return uploaded.secure_url;
+    }),
+  );
+}
+
 
     let skills = [];
     if (req.body.skills) {
@@ -68,6 +94,8 @@ export const signupProvider = async (req, res) => {
       description: req.body.description || "",
       status: "pending", // still goes through admin approval
     });
+
+    await NotificationService.providerSubmitted(provider);
 
     res.status(201).json({
       success: true,

@@ -2,29 +2,14 @@ import type { NotificationResponse } from "../types/notification";
 
 const API_URL = "http://localhost:5000/api/notifications";
 
-const getToken = () => localStorage.getItem("userToken");
-
-// export const getNotifications = async (): Promise<NotificationResponse> => {
-//   const response = await fetch(API_URL, {
-//     headers: {
-//       Authorization: `Bearer ${getToken()}`,
-//     },
-//   });
-
-//   if (!response.ok) {
-//     throw new Error("Failed to fetch notifications.");
-//   }
-
-//   return response.json();
-// };
 
 
-export const getNotifications = async (): Promise<NotificationResponse> => {
+export const getNotifications = async (token:string): Promise<NotificationResponse> => {
   const response = await fetch(API_URL, {
     method: "GET",
     cache: "no-store",
     headers: {
-      Authorization: `Bearer ${getToken()}`,
+      Authorization: `Bearer ${token}`,
       "Cache-Control": "no-cache",
       Pragma: "no-cache",
     },
@@ -39,13 +24,14 @@ export const getNotifications = async (): Promise<NotificationResponse> => {
 
 export const markNotificationAsRead = async (
   notificationId: string,
+  token:string,
 ) => {
   const response = await fetch(
     `${API_URL}/${notificationId}/read`,
     {
       method: "PATCH",
       headers: {
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     },
   );
@@ -57,13 +43,13 @@ export const markNotificationAsRead = async (
   return response.json();
 };
 
-export const markAllNotificationsAsRead = async () => {
+export const markAllNotificationsAsRead = async (token:string) => {
   const response = await fetch(
     `${API_URL}/read-all`,
     {
       method: "PATCH",
       headers: {
-        Authorization: `Bearer ${getToken()}`,
+        Authorization: `Bearer ${token}`,
       },
     },
   );

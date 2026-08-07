@@ -2,25 +2,27 @@ import { useEffect, useState } from "react";
 import type { UserBooking } from "../types/profile";
 import { showSuccess, showError } from "../utils/toast";
 import { profileStyles } from "../styles/profile";
+import { useAuth } from "../Context/AuthContext";
 
 export default function BookingHistory() {
+  const { token } = useAuth();
   const [userBookings, setUserBookings] = useState<UserBooking[]>([]);
 
   useEffect(() => {
+    if (!token) return;
+
     const fetchUserBookings = async () => {
       try {
         const response = await fetch(
           "http://localhost:5000/api/bookings/my-bookings",
           {
             headers: {
-              Authorization: `Bearer ${localStorage.getItem("userToken")}`,
+              Authorization: `Bearer ${token}`,
             },
-          }
+          },
         );
 
         const data = await response.json();
-
-        console.log("Bookings API Response:", data);
 
         if (response.ok) {
           // Fix: use the bookings array from the API response
@@ -36,7 +38,7 @@ export default function BookingHistory() {
     };
 
     fetchUserBookings();
-  }, []);
+  }, [token]);
 
   const cancelBooking = async (bookingId: string) => {
     try {
@@ -45,9 +47,9 @@ export default function BookingHistory() {
         {
           method: "PUT",
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("userToken")}`,
+            Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const data = await response.json();
@@ -62,8 +64,8 @@ export default function BookingHistory() {
         prev.map((booking) =>
           booking._id === bookingId
             ? { ...booking, status: "Cancelled" }
-            : booking
-        )
+            : booking,
+        ),
       );
     } catch (error: any) {
       alert(error.message);
@@ -81,16 +83,11 @@ export default function BookingHistory() {
         <p>No bookings found.</p>
       ) : (
         userBookings.map((booking) => (
-          <div
-            key={booking._id}
-            className={profileStyles.bookingCard}
-          >
+          <div key={booking._id} className={profileStyles.bookingCard}>
             <div className="flex justify-between items-start mb-3">
               <div>
                 <h3 className="font-semibold text-lg">
-                  {booking.provider?.name ||
-                    booking.customerName ||
-                    "Provider"}
+                  {booking.provider?.name || booking.customerName || "Provider"}
                 </h3>
 
                 <p className="text-gray-500 text-sm">
@@ -103,12 +100,12 @@ export default function BookingHistory() {
                   booking.status === "Accepted"
                     ? "bg-green-100 text-green-700"
                     : booking.status === "Rejected"
-                    ? "bg-red-100 text-red-700"
-                    : booking.status === "Cancelled"
-                    ? "bg-gray-100 text-gray-700"
-                    : booking.status === "Completed"
-                    ? "bg-blue-100 text-blue-700"
-                    : "bg-yellow-100 text-yellow-700"
+                      ? "bg-red-100 text-red-700"
+                      : booking.status === "Cancelled"
+                        ? "bg-gray-100 text-gray-700"
+                        : booking.status === "Completed"
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-yellow-100 text-yellow-700"
                 }`}
               >
                 {booking.status}
@@ -117,28 +114,22 @@ export default function BookingHistory() {
 
             <div className="space-y-2 text-sm">
               <p>
-                <strong>Email:</strong>{" "}
-                {booking.customerEmail}
+                <strong>Email:</strong> {booking.customerEmail}
               </p>
 
               <p>
-                <strong>Phone:</strong>{" "}
-                {booking.customerPhone}
+                <strong>Phone:</strong> {booking.customerPhone}
               </p>
 
               <p>
                 <strong>Booked On:</strong>{" "}
-                {new Date(
-                  booking.bookingDate
-                ).toLocaleString()}
+                {new Date(booking.bookingDate).toLocaleString()}
               </p>
             </div>
 
             {booking.status === "Pending" && (
               <button
-                onClick={() =>
-                  cancelBooking(booking._id)
-                }
+                onClick={() => cancelBooking(booking._id)}
                 className={profileStyles.cancelButton}
               >
                 Cancel Booking

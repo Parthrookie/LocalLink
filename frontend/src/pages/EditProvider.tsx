@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { showSuccess, showError,  } from "../utils/toast";
 import { useLightboxContext } from "../components/lightbox/LightboxProvider";
 import { toLightboxImages } from "../utils/lightbox";
+import { useAuth } from "../Context/AuthContext";
 
 export default function EditProvider() {
+  const { providerToken } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -27,18 +29,25 @@ export default function EditProvider() {
   const navigate = useNavigate();
   const { openLightbox } = useLightboxContext();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
 
 
   useEffect(() => {
+
+      if (!providerToken) {
+    navigate("/provider-login");
+    return;
+  }
+
     const fetchProvider = async () => {
       try {
-        const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+       
 
         const response = await fetch(
           "http://localhost:5000/api/providers/my-provider",
           {
             headers: {
-              Authorization: `Bearer ${userInfo.token}`,
+              Authorization: `Bearer ${providerToken}`,
             },
           },
         );
@@ -67,7 +76,7 @@ export default function EditProvider() {
     };
 
     fetchProvider();
-  }, []);
+  }, [providerToken]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +84,7 @@ export default function EditProvider() {
     setIsSubmitting(true);
 
     try {
-      const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+      
 
       const form = new FormData();
 
@@ -105,7 +114,7 @@ export default function EditProvider() {
         {
           method: "PUT",
           headers: {
-            Authorization: `Bearer ${userInfo.token}`,
+            Authorization: `Bearer ${providerToken}`,
           },
           body: form,
         },
@@ -119,7 +128,8 @@ export default function EditProvider() {
 
       showSuccess("Provider updated successfully");
 
-      navigate("/profile");
+      // navigate("/profile");
+      navigate("/provider-requests");
     } catch (error: any) {
       showError(error.message);
     }finally {
