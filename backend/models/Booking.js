@@ -49,6 +49,24 @@ const bookingSchema = new mongoose.Schema(
       ],
       default: "Pending",
     },
+
+        // Add inside bookingSchema in backend/models/Booking.js:
+    amount: {
+      type: Number,
+      default: 199, // Visiting/booking fee (e.g., ₹199)
+    },
+
+    paymentStatus: {
+      type: String,
+      enum: ["Pending", "Paid", "Failed", "Cash on Delivery"],
+      default: "Pending",
+    },
+
+    paymentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Payment",
+    },
+    
   },
   {
     timestamps: true,

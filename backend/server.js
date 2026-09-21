@@ -15,6 +15,7 @@ import otpRoutes from "./routes/otpRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 
 import { initializeSocket } from "./socket/socket.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 dotenv.config();
 
@@ -57,6 +58,9 @@ app.use("/api/notifications", notificationRoutes);
 // ----------------------------
 // Socket.IO
 // ----------------------------
+// Payment Routes
+
+app.use("/api/payments", paymentRoutes);
 
 const server = http.createServer(app);
 
