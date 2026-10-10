@@ -26,19 +26,61 @@ export const sendOtp = async (req, res) => {
     });
 
     // Send Email
+    // await transporter.sendMail({
+    //   from: `"LocalLink" <${process.env.EMAIL_USER}>`,
+    //   to: email,
+    //   subject: "LocalLink Email Verification",
+    //   html: `
+    //     <h2>Email Verification</h2>
+    //     <p>Your verification code is:</p>
+
+    //     <h1>${otp}</h1>
+
+    //     <p>This OTP is valid for 5 minutes.</p>
+    //   `,
+    // });
+
     await transporter.sendMail({
-      from: `"LocalLink" <${process.env.EMAIL_USER}>`,
-      to: email,
-      subject: "LocalLink Email Verification",
-      html: `
-        <h2>Email Verification</h2>
-        <p>Your verification code is:</p>
+  from: `"LocalLink" <${process.env.EMAIL_USER}>`,
+  to: email,
+  subject: "Your LocalLink verification code",
+  text: `Your LocalLink verification code is ${otp}. This code expires in 3 minutes. If you did not request this code, you can safely ignore this email.`,
+  html: `
+    <div style="font-family: Arial, sans-serif; max-width: 500px; margin: auto; padding: 30px;">
+      <h2 style="margin-bottom: 10px;">LocalLink</h2>
 
-        <h1>${otp}</h1>
+      <p>Hi,</p>
 
-        <p>This OTP is valid for 5 minutes.</p>
-      `,
-    });
+      <p>
+        Use the verification code below to verify your email address:
+      </p>
+
+      <div style="
+        font-size: 32px;
+        font-weight: bold;
+        letter-spacing: 8px;
+        text-align: center;
+        padding: 20px;
+        margin: 20px 0;
+        background: #f5f5f5;
+      ">
+        ${otp}
+      </div>
+
+      <p>
+        This code will expire in <strong>3 minutes</strong>.
+      </p>
+
+      <p>
+        If you didn't request this code, you can safely ignore this email.
+      </p>
+
+      <p>
+        — LocalLink Team
+      </p>
+    </div>
+  `,
+});
 
     res.json({
       success: true,
