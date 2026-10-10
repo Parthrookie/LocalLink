@@ -21,3 +21,6 @@ Inside the frontend:
 npm install @radix-ui/react-slot class-variance-authority @radix-ui/react-accordion @radix-ui/react-aspect-ratio vaul react-resizable-panels input-otp
 
 ===================================================================================================================================================================
+
+npm install react-day-picker embla-carousel-react recharts cmdk react-hook-form next-themes sonner @radix-ui/react-switch
+npm run build

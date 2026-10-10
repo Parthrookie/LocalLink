@@ -197,7 +197,7 @@ recipientModel: "Provider",
         recipient: booking.customer._id,
         recipientModel: "User",
         title: "Booking Rejected",
-        message: `${booking.provider.name} rejected your booking.`,
+        message: `${booking.provider.name} rejected your booking your refund will be issued in 24 hours`,
         type: "booking",
         link: "/my-bookings",
         metadata: {
